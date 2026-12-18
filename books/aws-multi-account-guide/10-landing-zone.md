@@ -34,7 +34,7 @@ flowchart TD
 
 ## Organization の作成
 
-組織は、管理アカウントの Organizations のコンソールで作ることを勧めます。2026 年 7 月 10 日以降にコンソールで作った組織には、組織からの離脱とアカウントの閉鎖を禁止する SCP が、Root に自動で付きます。CLI や Terraform、CloudFormation で作った組織や、それより前に作った組織には付きません。その場合は同じ SCP を自分で付けます（例は第 15 章）。
+組織は、管理アカウントの Organizations のコンソールで作ることを勧めます。2026 年 7 月 10 日以降にコンソールで作った組織には、組織からの離脱とアカウントの閉鎖を禁止する SCP が、Root に自動で付きます。CLI や Terraform、CloudFormation で作った組織や、それより前に作った組織には付きません。その場合は同じ SCP を自分で付けます（例は第 16 章）。
 
 作ったら、次の 2 点を確かめます。
 
@@ -49,7 +49,7 @@ Control Tower のコンソールで、ランディングゾーンを作ります
 
 ホームリージョンは、Control Tower のコンソールを開いているリージョンになります。第 8 章で決めたリージョン（多くの場合は東京）でコンソールを開いてから作業を始めます。ホームリージョンは後から変えられません。Identity Center を先に有効にしている場合は、そのリージョンとホームリージョンを同じにする必要があります。
 
-管理対象のリージョンは、後から足したり外したりできます。最初は実際に使うリージョンだけにします。使わないリージョンでの操作を禁止する設定は第 15 章で扱います。
+管理対象のリージョンは、後から足したり外したりできます。最初は実際に使うリージョンだけにします。使わないリージョンでの操作を禁止する設定は第 16 章で扱います。
 
 ### サービスの統合を選ぶ
 
@@ -72,13 +72,13 @@ Identity Center の統合を有効にすると、Control Tower が自分用の�
 - 作っては消すような一時的なリソースが多いアカウントでは、Config の費用が増えることがある
 - 自分で作った証跡と、Control Tower の証跡の両方があると、CloudTrail の料金が二重にかかることがある
 
-Config の費用の抑え方は第 21 章で扱います。第 2 章でアカウントごとに作った証跡は、Control Tower の証跡ができてログが届いていることを確かめてから止めます。
+Config の費用の抑え方は第 22 章で扱います。第 2 章でアカウントごとに作った証跡は、Control Tower の証跡ができてログが届いていることを確かめてから止めます。
 
 ### 統合で使うアカウント
 
 CloudTrail の統合ではログを保管するアカウント（Log Archive）を、セキュリティ担当のロールの統合では監査用のアカウント（Security Tooling）を指定します。Control Tower に新しく作らせることも、既存のアカウントを指定することもできます。
 
-統合で使うアカウントは、Root の直下にある同じ OU に置く必要があります。管理アカウントは除きます。この本では、第 9 章のとおり Security OU を作り、そこに Log Archive と Security Tooling を置きます。第 12 章で作る break-glass のアカウントも、同じ Security OU に置きます。
+統合で使うアカウントは、Root の直下にある同じ OU に置く必要があります。管理アカウントは除きます。この本では、第 9 章のとおり Security OU を作り、そこに Log Archive と Security Tooling を置きます。第 13 章で作る break-glass のアカウントも、同じ Security OU に置きます。
 
 ### ログの保管期間
 
@@ -100,7 +100,7 @@ Control Tower が作るログのバケットには、ログ本体とアクセス
 | Infrastructure、その下の Prod と SDLC | Control Tower のコンソールで作る |
 | Workloads、その下の Internal と、さらにその下の Prod と SDLC | Control Tower のコンソールで作る |
 | Sandbox、Policy Staging | Control Tower のコンソールで作る |
-| Suspended | Organizations で作り、Control Tower には登録しない。すべての操作を拒否する SCP を付ける（第 15 章） |
+| Suspended | Organizations で作り、Control Tower には登録しない。すべての操作を拒否する SCP を付ける（第 16 章） |
 
 Organizations のコンソールで作った OU は、Control Tower に登録されません。後から登録することもできますが、最初から Control Tower のコンソールで作るほうが手間がかかりません。
 
@@ -112,16 +112,16 @@ Organizations のコンソールで作った OU は、Control Tower に登録さ
 
 | サービス | 委任先 | 扱う章 |
 |---|---|---|
-| Security Hub CSPM | Security Tooling | 第 13 章 |
-| GuardDuty | Security Tooling | 第 13 章 |
-| Inspector | Security Tooling | 第 13 章 |
-| IAM Access Analyzer | Security Tooling | 第 13 章、第 18 章 |
-| Config（アグリゲーター） | Security Tooling | 第 13 章 |
-| Firewall Manager | Security Tooling | 第 16 章 |
-| IAM（ルートアクセスの管理） | Security Tooling | 第 12 章 |
+| Security Hub CSPM | Security Tooling | 第 14 章 |
+| GuardDuty | Security Tooling | 第 14 章 |
+| Inspector | Security Tooling | 第 14 章 |
+| IAM Access Analyzer | Security Tooling | 第 14 章、第 19 章 |
+| Config（アグリゲーター） | Security Tooling | 第 14 章 |
+| Firewall Manager | Security Tooling | 第 17 章 |
+| IAM（ルートアクセスの管理） | Security Tooling | 第 13 章 |
 | Identity Center | shared-services | 第 12 章 |
 | CloudFormation StackSets | shared-services | 第 11 章 |
-| Backup | shared-services | 第 22 章 |
+| Backup | shared-services | 第 23 章 |
 
 この章では、委任の登録だけを行います。各サービスの有効化と設定は、表の右の章で行います。委任の登録は管理アカウントから行う必要があります。
 
@@ -131,9 +131,9 @@ GuardDuty の委任管理者はリージョンごとに設定します。使う�
 
 既存の Organization に Control Tower を入れる場合は、管理アカウントで Control Tower のランディングゾーンを作ります。新しい管理アカウントは必要ありません。始める前に、第 4 章の点検表で、既存の組織の状態を確かめておきます。
 
-作った後は、既存の OU とアカウントを Control Tower に登録します。既存のアカウントを登録する前提条件と手順は、第 14 章で扱います。
+作った後は、既存の OU とアカウントを Control Tower に登録します。既存のアカウントを登録する前提条件と手順は、第 15 章で扱います。
 
-すぐに登録できない OU があれば、登録せずに、OU に直接コントロールを有効にする方法（第 7 章）を先に使います。移行全体の進め方は第 14 章で扱います。
+すぐに登録できない OU があれば、登録せずに、OU に直接コントロールを有効にする方法（第 7 章）を先に使います。移行全体の進め方は第 15 章で扱います。
 
 ## 作った後の確認
 
@@ -161,8 +161,8 @@ Control Tower を使わない場合は、この章で Control Tower に任せた
 | 組織の証跡と、Log Archive のバケット | Organizations の組織の証跡と、S3 のバケット（Terraform） |
 | 各アカウントの Config の記録 | StackSets で各アカウントに配る（第 11 章） |
 | Security Tooling から各アカウントへのロール | StackSets で各アカウントに配る |
-| OU ごとのコントロール | SCP（第 15 章）と、Config ルールや Security Hub CSPM の標準（第 13 章） |
-| Account Factory | Organizations でのアカウント作成と、ベースラインの配布（第 17 章） |
+| OU ごとのコントロール | SCP（第 16 章）と、Config ルールや Security Hub CSPM の標準（第 14 章） |
+| Account Factory | Organizations でのアカウント作成と、ベースラインの配布（第 18 章） |
 
 ## チェックリスト
 

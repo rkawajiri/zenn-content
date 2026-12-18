@@ -150,7 +150,7 @@ aws sso login --sso-session mycompany
 aws s3 ls --profile sysa-dev
 ```
 
-`sso-session` の部分は全員で共通にできるので、アクセスポータルの URL とリージョンを社内の手順書に書いておき、開発者には `aws configure sso` を実行してもらうのが簡単です。アクセスキーをすでに使っている人を移す手順は第 14 章で扱います。
+`sso-session` の部分は全員で共通にできるので、アクセスポータルの URL とリージョンを社内の手順書に書いておき、開発者には `aws configure sso` を実行してもらうのが簡単です。アクセスキーをすでに使っている人を移す手順は第 15 章で扱います。
 
 ## Terraform での管理
 

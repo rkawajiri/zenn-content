@@ -17,7 +17,7 @@ Control Tower の主な機能は 4 つです。
 | Account Factory | 決めた初期設定のとおりに、新しいアカウントを作る |
 | ダッシュボード | OU とアカウントの登録状況、コントロールに違反しているリソースを一覧で見る |
 
-Control Tower 自体は無料です。ただし、Control Tower が有効にする Config、CloudTrail、S3 などの利用料はかかります。特に Config は、記録するリソースの数と変更の回数に応じて課金されるので、費用の中心になります（[料金](https://aws.amazon.com/controltower/pricing/)、2026 年 12 月時点）。費用の見積もり方は第 21 章で扱います。
+Control Tower 自体は無料です。ただし、Control Tower が有効にする Config、CloudTrail、S3 などの利用料はかかります。特に Config は、記録するリソースの数と変更の回数に応じて課金されるので、費用の中心になります（[料金](https://aws.amazon.com/controltower/pricing/)、2026 年 12 月時点）。費用の見積もり方は第 22 章で扱います。
 
 ## Control Tower を使うかどうかの判断基準
 
@@ -64,7 +64,7 @@ Config の統合を外すと、Account Factory、検出のコントロール、O
 
 また、AWS の推奨度で 3 つに区分されています。必須のコントロールは常に有効で、外せません。強く推奨と選択のコントロールは、OU ごとに有効にするかを選べます。
 
-コントロールは OU 単位で有効にします。予防のコントロールは下の階層の OU にも効きますが、検出とプロアクティブのコントロールは自動では引き継がれません（[入れ子の OU](https://docs.aws.amazon.com/controltower/latest/userguide/nested-ous.html)、2026 年 12 月時点）。どのコントロールをどの OU で有効にするかは、第 15 章で扱います。
+コントロールは OU 単位で有効にします。予防のコントロールは下の階層の OU にも効きますが、検出とプロアクティブのコントロールは自動では引き継がれません（[入れ子の OU](https://docs.aws.amazon.com/controltower/latest/userguide/nested-ous.html)、2026 年 12 月時点）。どのコントロールをどの OU で有効にするかは、第 16 章で扱います。
 
 ## 既存の Organization に導入する場合
 
@@ -78,13 +78,13 @@ Config の統合を外すと、Account Factory、検出のコントロール、O
 
 前任者が Control Tower を導入していて、ランディングゾーンのバージョンが古い場合は、更新を検討します。更新には注意が必要です。更新に失敗しても前のバージョンには戻らず、状態が不定になる場合があります（[トラブルシューティング](https://docs.aws.amazon.com/controltower/latest/userguide/troubleshooting.html)、2026 年 12 月時点）。
 
-3.3 以前から 4.0 に更新するときは、更新の途中で Config やセキュリティ担当のロールの統合を外さないように、と案内されています。更新の手順と事前の確認は第 22 章で扱います。
+3.3 以前から 4.0 に更新するときは、更新の途中で Config やセキュリティ担当のロールの統合を外さないように、と案内されています。更新の手順と事前の確認は第 23 章で扱います。
 
 ## Account Factory
 
 Account Factory は、決めた初期設定のとおりに新しいアカウントを作る機能です。AWS Service Catalog の仕組みの上で動いています（[Account Factory](https://docs.aws.amazon.com/controltower/latest/userguide/account-factory.html)、2026 年 12 月時点）。
 
-Terraform でアカウントを作る仕組みとして、AWS は Account Factory for Terraform（AFT）も提供しています。AFT は、専用のアカウントとパイプラインを別に用意して動かす仕組みで、数十アカウントの規模では準備と保守の負担のほうが大きくなります。この本では、まずコンソールの Account Factory を使います。AFT は、アカウントの作成が頻繁になったときの選択肢として第 17 章で触れます。
+Terraform でアカウントを作る仕組みとして、AWS は Account Factory for Terraform（AFT）も提供しています。AFT は、専用のアカウントとパイプラインを別に用意して動かす仕組みで、数十アカウントの規模では準備と保守の負担のほうが大きくなります。この本では、まずコンソールの Account Factory を使います。AFT は、アカウントの作成が頻繁になったときの選択肢として第 18 章で触れます。
 
 ## ドリフトの原因と修正
 
@@ -113,7 +113,7 @@ resource "aws_controltower_control" "example" {
 }
 ```
 
-この本で自分で有効にするコントロールは、リージョンの拒否（第 15 章）が中心です。強く推奨と選択のコントロールは、一覧を見て、自社の SCP と重ならないものから少しずつ足します。Terraform を動かす環境は第 11 章で扱います。
+この本で自分で有効にするコントロールは、リージョンの拒否（第 16 章）が中心です。強く推奨と選択のコントロールは、一覧を見て、自社の SCP と重ならないものから少しずつ足します。Terraform を動かす環境は第 11 章で扱います。
 
 ## Control Tower を使わない場合（コラム）
 
@@ -123,10 +123,10 @@ Control Tower を使わない場合は、Control Tower が用意するものを�
 |---|---|---|
 | ログ保管用・監査用のアカウント | Organizations でアカウントを作る | 第 10 章 |
 | 組織全体の CloudTrail | 組織の証跡を作る | 第 10 章 |
-| 組織全体の Config | Config の委任管理者と、各アカウントの記録の設定 | 第 10 章、第 13 章 |
-| 予防のコントロール | SCP と RCP を自分で書く | 第 15 章 |
-| 検出のコントロール | Security Hub CSPM の標準や Config ルールで代わりにする | 第 13 章 |
-| 新しいアカウントの初期設定 | CloudFormation StackSets の自動デプロイ | 第 11 章、第 17 章 |
+| 組織全体の Config | Config の委任管理者と、各アカウントの記録の設定 | 第 10 章、第 14 章 |
+| 予防のコントロール | SCP と RCP を自分で書く | 第 16 章 |
+| 検出のコントロール | Security Hub CSPM の標準や Config ルールで代わりにする | 第 14 章 |
+| 新しいアカウントの初期設定 | CloudFormation StackSets の自動デプロイ | 第 11 章、第 18 章 |
 
 量は多いですが、どれも Organizations と Terraform で作れます。
 

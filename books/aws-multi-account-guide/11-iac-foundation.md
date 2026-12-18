@@ -108,8 +108,8 @@ state のバケットには、バージョニングを有効にし、パブリ�
 この本で配るのは、次のようなものです。
 
 - Terraform の実行ロール（shared-services から引き受けられるもの。この本では `terraform-execution` という名前にする）
-- break-glass のアカウントから引き受けられるロール（第 12 章）
-- S3 のアカウント単位のパブリックアクセスのブロック（第 2 章、第 15 章）
+- break-glass のアカウントから引き受けられるロール（第 13 章）
+- S3 のアカウント単位のパブリックアクセスのブロック（第 2 章、第 16 章）
 
 サービスマネージドの StackSets は、管理アカウントには配られません。管理アカウントの Terraform 用ロールは、前の節のとおり別に作ります。
 
@@ -164,7 +164,7 @@ Control Tower が作ったものを Terraform で変更すると、ドリフト�
 | ランディングゾーン、Control Tower のコントロール | Control Tower（コントロールは Terraform の `aws_controltower_control` でもよい。第 7 章） |
 | Control Tower が付けた SCP、作ったロールやスタック | 触らない |
 | OU の作成 | Terraform かコンソールのどちらかに決める（第 9 章）。登録は Control Tower のコンソールで行う |
-| アカウントの作成と OU 間の移動 | 作成は Account Factory（第 17 章）。OU を移した後は Control Tower のコンソールでアカウントを更新する（第 14 章） |
+| アカウントの作成と OU 間の移動 | 作成は Account Factory（第 18 章）。OU を移した後は Control Tower のコンソールでアカウントを更新する（第 15 章） |
 | 自分で作る SCP、RCP、その他の組織のポリシー | Terraform |
 | 許可セットと割り当て | Terraform（第 12 章） |
 | 新しいアカウントに入れる共通の設定 | StackSets（Terraform で定義する） |
@@ -260,4 +260,4 @@ Control Tower を使わない場合は、第 10 章のコラムで挙げたも�
 - [ ] plan 用と apply 用のロールを分けた
 - [ ] 定期的な plan で、コンソールでの変更に気付けるようにした
 
-次の第 12 章では、会社の ID 管理（IdP）と Identity Center をつなぎ、緊急用のアクセスを用意します。
+次の第 12 章では、会社の ID 管理（IdP）と Identity Center をつなぎます。

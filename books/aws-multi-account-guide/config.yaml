@@ -16,17 +16,18 @@ chapters:
   - 10-landing-zone
   - 11-iac-foundation
   - 12-idp
-  - 13-detection-response
-  - 14-migration
-  - 15-preventive-guardrails
-  - 16-network
-  - 17-account-vending
-  - 18-external-access
-  - 19-saas
-  - 20-data-ai
-  - 21-cost
-  - 22-operations
-  - 23-single-admin
-  - 24-ai-agent
-  - 25-appendix-smm
-  - 26-appendix-glossary
+  - 13-break-glass
+  - 14-detection-response
+  - 15-migration
+  - 16-preventive-guardrails
+  - 17-network
+  - 18-account-vending
+  - 19-external-access
+  - 20-saas
+  - 21-data-ai
+  - 22-cost
+  - 23-operations
+  - 24-single-admin
+  - 25-ai-agent
+  - 26-appendix-smm
+  - 27-appendix-glossary

@@ -20,9 +20,9 @@ AWS のセキュリティ成熟度モデル（[AWS Security Maturity Model](http
 | この本の段階 | 主に対応する成熟度モデルの段階 |
 |---|---|
 | 1. 最初の対策（第 2 章） | Quick Wins |
-| 2. 組織の土台（第 8〜14 章） | Quick Wins の残りと Foundational |
-| 3. ルールで防ぐ（第 15 章） | Foundational |
-| 4. 仕組み化と運用（第 17 章、第 22〜24 章） | Foundational の残りと Efficient の一部 |
+| 2. 組織の土台（第 8〜15 章） | Quick Wins の残りと Foundational |
+| 3. ルールで防ぐ（第 16 章） | Foundational |
+| 4. 仕組み化と運用（第 18 章、第 23〜25 章） | Foundational の残りと Efficient の一部 |
 
 成熟度モデルでは、マルチアカウントの構成（Adopt a multi-account structure）と、SCP と RCP による制限（Set guardrails with SCPs and RCPs）は、どちらも Foundational の項目です。一方、脅威の検出（Detect active threats）とセキュリティの態勢の評価（Evaluate cloud security posture）は Quick Wins に入っています。この本が検出を予防より先に置いているのは、この並びに沿っています。
 
@@ -41,19 +41,19 @@ AWS のセキュリティ成熟度モデル（[AWS Security Maturity Model](http
 | 項目 | 章 | 区分 |
 |---|---|---|
 | Assign account security contacts | 第 2 章、第 10 章 | 扱う |
-| Select Regions and block the rest | 第 2 章、第 15 章 | 扱う |
-| Evaluate cloud security posture | 第 2 章、第 13 章 | 扱う |
+| Select Regions and block the rest | 第 2 章、第 16 章 | 扱う |
+| Evaluate cloud security posture | 第 2 章、第 14 章 | 扱う |
 | Enforce multi-factor authentication | 第 2 章、第 12 章 | 扱う |
-| Protect the root account | 第 2 章、第 8 章、第 12 章 | 扱う |
+| Protect the root account | 第 2 章、第 8 章、第 13 章 | 扱う |
 | Centralize identity and federate access | 第 6 章、第 12 章 | 扱う |
-| Clean up unintended and unused access | 第 2 章、第 14 章、第 22 章 | 扱う |
-| Detect active threats | 第 2 章、第 13 章 | 扱う |
+| Clean up unintended and unused access | 第 2 章、第 15 章、第 23 章 | 扱う |
+| Detect active threats | 第 2 章、第 14 章 | 扱う |
 | Audit account activity | 第 2 章、第 10 章 | 扱う |
-| Set billing and cost-anomaly alarms | 第 2 章、第 21 章 | 扱う |
+| Set billing and cost-anomaly alarms | 第 2 章、第 22 章 | 扱う |
 | Close risky open administration ports | 第 2 章 | 扱う |
-| Block public access to storage | 第 2 章、第 15 章 | 扱う |
+| Block public access to storage | 第 2 章、第 16 章 | 扱う |
 | Analyze data security posture | 第 2 章 | 一部 |
-| Act on critical security findings | 第 13 章 | 扱う |
+| Act on critical security findings | 第 14 章 | 扱う |
 | Protect web applications | 第 2 章 | 一部 |
 
 ## Foundational
@@ -62,25 +62,25 @@ AWS のセキュリティ成熟度モデル（[AWS Security Maturity Model](http
 |---|---|---|
 | Identify security and regulatory requirements | 第 8 章 | 一部 |
 | Build a cloud security training plan | なし | 範囲外 |
-| Establish AI security governance and a model inventory | 第 20 章 | 一部 |
-| Inventory assets and monitor configuration changes | 第 10 章、第 13 章、第 17 章 | 扱う |
-| Set guardrails with SCPs and RCPs | 第 5 章、第 15 章 | 扱う |
-| Use temporary credentials instead of access keys | 第 11 章、第 12 章、第 14 章 | 扱う |
-| Enforce IMDSv2 on EC2 instances | 第 15 章 | 一部 |
-| Triage GuardDuty findings and enable protection plans | 第 13 章 | 扱う |
-| Manage infrastructure vulnerabilities | 第 13 章 | 一部 |
+| Establish AI security governance and a model inventory | 第 21 章 | 一部 |
+| Inventory assets and monitor configuration changes | 第 10 章、第 14 章、第 18 章 | 扱う |
+| Set guardrails with SCPs and RCPs | 第 5 章、第 16 章 | 扱う |
+| Use temporary credentials instead of access keys | 第 11 章、第 12 章、第 15 章 | 扱う |
+| Enforce IMDSv2 on EC2 instances | 第 16 章 | 一部 |
+| Triage GuardDuty findings and enable protection plans | 第 14 章 | 扱う |
+| Manage infrastructure vulnerabilities | 第 14 章 | 一部 |
 | Manage application vulnerabilities | なし | 範囲外 |
-| Limit network access with least-privilege security groups | 第 16 章 | 一部 |
+| Limit network access with least-privilege security groups | 第 17 章 | 一部 |
 | Deploy anti-malware / EDR where you own the OS | なし | 範囲外 |
-| Protect data in generative-AI workloads | 第 20 章 | 扱う |
-| Segment networks with VPCs | 第 16 章 | 扱う |
+| Protect data in generative-AI workloads | 第 21 章 | 扱う |
+| Segment networks with VPCs | 第 17 章 | 扱う |
 | Adopt a multi-account structure | 第 3 章、第 9 章、第 10 章 | 扱う |
-| Encrypt data at rest | 第 19 章 | 一部 |
-| Back up data and make it immutable | 第 15 章、第 22 章 | 扱う |
+| Encrypt data at rest | 第 20 章 | 一部 |
+| Back up data and make it immutable | 第 16 章、第 23 章 | 扱う |
 | Discover sensitive data | 第 2 章 | 一部 |
 | Involve security teams early in development | なし | 範囲外 |
 | Keep secrets out of code | なし | 範囲外 |
-| Define incident response playbooks | 第 13 章 | 扱う |
+| Define incident response playbooks | 第 14 章 | 扱う |
 | Design for Multi-AZ redundancy | なし | 範囲外 |
 
 ## Efficient
@@ -89,9 +89,9 @@ AWS のセキュリティ成熟度モデル（[AWS Security Maturity Model](http
 |---|---|---|
 | Design a secure architecture | なし | 範囲外 |
 | Use infrastructure as code | 第 11 章 | 扱う |
-| Define a tagging strategy | 第 17 章、第 21 章 | 扱う |
+| Define a tagging strategy | 第 18 章、第 22 章 | 扱う |
 | Produce compliance reports | なし | 範囲外 |
-| Review IAM for least privilege | 第 6 章、第 22 章 | 一部 |
+| Review IAM for least privilege | 第 6 章、第 23 章 | 一部 |
 | Secure customer identity | なし | 範囲外 |
 | Add custom threat detection | なし | 範囲外 |
 | Detect threats against your AI runtime | なし | 範囲外 |
@@ -99,27 +99,27 @@ AWS のセキュリティ成熟度モデル（[AWS Security Maturity Model](http
 | Build a DevSecOps pipeline | なし | 範囲外 |
 | Adopt agentic penetration testing | なし | 範囲外 |
 | Build a golden-image pipeline | なし | 範囲外 |
-| Control outbound traffic | 第 16 章 | 一部 |
+| Control outbound traffic | 第 17 章 | 一部 |
 | Encrypt data in transit | なし | 範囲外 |
 | Perform threat modeling | なし | 範囲外 |
 | Add custom AWS WAF rules | なし | 範囲外 |
 | Add agentic security review to delivery | なし | 範囲外 |
 | Mitigate DDoS attacks | なし | 範囲外 |
-| Run tabletop exercises | 第 22 章 | 扱う |
+| Run tabletop exercises | 第 23 章 | 扱う |
 | Automate critical playbooks | なし | 範囲外 |
-| Investigate security incidents | 第 13 章 | 一部 |
-| Arrange managed incident response | 第 8 章、第 23 章 | 一部 |
-| Plan for disaster recovery | 第 22 章 | 一部 |
+| Investigate security incidents | 第 14 章 | 一部 |
+| Arrange managed incident response | 第 8 章、第 24 章 | 一部 |
+| Plan for disaster recovery | 第 23 章 | 一部 |
 
 ## Optimized
 
 | 項目 | 章 | 区分 |
 |---|---|---|
-| Share security work and responsibility | 第 23 章 | 一部 |
+| Share security work and responsibility | 第 24 章 | 一部 |
 | Automate evidence gathering for audits | なし | 範囲外 |
-| Enforce IAM data perimeters | 第 15 章、第 18 章 | 一部 |
-| Build an IAM policy generation pipeline | 第 24 章 | 一部 |
-| Grant temporary elevated access | 第 19 章 | 一部 |
+| Enforce IAM data perimeters | 第 16 章、第 19 章 | 一部 |
+| Build an IAM policy generation pipeline | 第 25 章 | 一部 |
+| Grant temporary elevated access | 第 20 章 | 一部 |
 | Build threat intelligence | なし | 範囲外 |
 | Analyze network flows | なし | 範囲外 |
 | Build a vulnerability management team | なし | 範囲外 |
@@ -128,7 +128,7 @@ AWS のセキュリティ成熟度モデル（[AWS Security Maturity Model](http
 | Establish a red team | なし | 範囲外 |
 | Establish a blue team | なし | 範囲外 |
 | Add security orchestration and ticketing | なし | 範囲外 |
-| Automate correction of configuration drift | 第 11 章、第 22 章 | 一部 |
+| Automate correction of configuration drift | 第 11 章、第 23 章 | 一部 |
 | Automate multi-Region disaster recovery | なし | 範囲外 |
 
 ## 範囲外にした項目
