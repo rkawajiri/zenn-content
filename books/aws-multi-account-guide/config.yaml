@@ -1,0 +1,33 @@
+title: "AWS アカウント、どう分けてどう守る？ ― 一人情シスのためのマルチアカウント実践ガイド"
+summary: "会社の AWS の管理を一人で、または兼任で任された人のための本です。持ち主の分からないアカウントや、人ごとの IAM ユーザーが残った状態から、今あるアカウントでの最初の対策、Organizations と Control Tower による組織の土台づくり、会社の ID でのログイン、検出と事故の初動、SCP や RCP による操作の禁止、既存アカウントの移行、外部へのアクセスの渡し方、費用の管理、日常の運用までを、一人で進められる順番に並べました。設定は Terraform で管理し、AI エージェントの使い方にも触れます（2026 年 12 月時点）。"
+topics: ["aws", "terraform", "security", "iam", "情シス"]
+published: false
+price: 0
+chapters:
+  - 01-intro
+  - 02-quick-wins
+  - 03-why-multi-account
+  - 04-organizations
+  - 05-policy-evaluation
+  - 06-identity-center
+  - 07-control-tower
+  - 08-first-decisions
+  - 09-ou-design
+  - 10-landing-zone
+  - 11-iac-foundation
+  - 12-idp
+  - 13-break-glass
+  - 14-detection-response
+  - 15-migration
+  - 16-preventive-guardrails
+  - 17-network
+  - 18-account-vending
+  - 19-external-access
+  - 20-saas
+  - 21-data-ai
+  - 22-cost
+  - 23-operations
+  - 24-single-admin
+  - 25-ai-agent
+  - 26-appendix-smm
+  - 27-appendix-glossary
