@@ -55,7 +55,7 @@ Control Tower のコンソールで、ランディングゾーンを作ります
 
 ランディングゾーンのバージョン 4.0 では、次の 5 つの統合を、それぞれ有効にするか選べます（[ランディングゾーンの設定](https://docs.aws.amazon.com/controltower/latest/userguide/lz-api-launch.html)、2026 年 12 月時点）。
 
-| 統合 | 有効にすると | 無効にした場合に自分で用意するもの | 本書の推奨 |
+| 統合 | 有効にすると | 無効にした場合に自分で用意するもの | この本の推奨 |
 |---|---|---|---|
 | Config | 登録したアカウントで Config の記録を有効にし、検出のコントロールを使えるようにする | 各アカウントの Config の記録 | 有効にする |
 | CloudTrail（ログの集約） | 組織の証跡を作り、ログを Log Archive に集める | 組織の証跡と保管先のバケット | 有効にする |
@@ -63,7 +63,7 @@ Control Tower のコンソールで、ランディングゾーンを作ります
 | Identity Center | Identity Center を設定し、グループと許可セットを入れたディレクトリを作る | Identity Center の有効化 | 有効にする |
 | Backup | 組織のバックアップの仕組みを用意する | バックアップの設定 | 必要になってから |
 
-統合の間には依存関係があります。Config の統合を外すと、セキュリティ担当のロール、Identity Center、Backup の統合も外す必要があります。第 7 章で書いたとおり、Config の統合を外すと Account Factory や検出のコントロールも使えなくなるため、本書では Config の統合は有効にする前提で進めます。
+統合の間には依存関係があります。Config の統合を外すと、セキュリティ担当のロール、Identity Center、Backup の統合も外す必要があります。第 7 章で書いたとおり、Config の統合を外すと Account Factory や検出のコントロールも使えなくなるため、この本では Config の統合は有効にする前提で進めます。
 
 費用について、Control Tower 自体に料金はかかりません。かかるのは、Control Tower が有効にした各サービスの料金です（[Control Tower の料金](https://docs.aws.amazon.com/controltower/latest/userguide/pricing.html)、2026 年 12 月時点）。料金のページでは、次の 2 点が注意として挙げられています。
 
@@ -76,7 +76,7 @@ Config の費用の抑え方は第 21 章で扱います。第 2 章でアカウ
 
 CloudTrail の統合ではログを保管するアカウント（Log Archive）を、セキュリティ担当のロールの統合では監査用のアカウント（Security Tooling）を指定します。Control Tower に新しく作らせることも、既存のアカウントを指定することもできます。
 
-統合で使うアカウントは、Root の直下にある同じ OU に置く必要があります。管理アカウントは除きます。本書では、第 9 章のとおり Security OU を作り、そこに Log Archive と Security Tooling を置きます。第 12 章で作る緊急用のアクセスのアカウントも、同じ Security OU に置きます。
+統合で使うアカウントは、Root の直下にある同じ OU に置く必要があります。管理アカウントは除きます。この本では、第 9 章のとおり Security OU を作り、そこに Log Archive と Security Tooling を置きます。第 12 章で作るbreak-glass のアカウントも、同じ Security OU に置きます。
 
 ### ログの保管期間
 
@@ -86,7 +86,7 @@ Control Tower が作るログのバケットには、ログ本体とアクセス
 
 ## Identity Center でのログインに切り替える
 
-ランディングゾーンができたら、Identity Center の組み込みのディレクトリに自分のユーザーを作り、管理アカウントに管理者の権限で入れるグループに入れます。アクセスポータルから管理アカウントとメンバーアカウントにログインできることを確かめたら、ルートユーザーからログアウトし、以降の作業は Identity Center のユーザーで行います。会社の IdP をつなぐのは第 12 章です。
+ランディングゾーンができたら、Identity Center の組み込みのディレクトリに自分のユーザーを作り、管理アカウントに管理者の権限で入れるグループに追加します。アクセスポータルから管理アカウントとメンバーアカウントにログインできることを確かめたら、ルートユーザーからログアウトし、以降の作業は Identity Center のユーザーで行います。会社の IdP をつなぐのは第 12 章です。
 
 ## OU を作って登録する
 
@@ -102,7 +102,7 @@ Control Tower が作るログのバケットには、ログ本体とアクセス
 
 Organizations のコンソールで作った OU は、Control Tower に登録されません。後から登録することもできますが、最初から Control Tower のコンソールで作るほうが手間がかかりません。
 
-続いて、Infrastructure の Prod に、共通の基盤用のアカウント（本書では shared-services と呼びます）を Account Factory で作ります。Terraform の実行環境（第 11 章）と、Identity Center の委任管理者をこのアカウントに置きます。
+続いて、Infrastructure の Prod に、共通の基盤用のアカウント（この本では shared-services と呼びます）を Account Factory で作ります。Terraform の実行環境（第 11 章）と、Identity Center の委任管理者をこのアカウントに置きます。
 
 ## 委任管理者を設定する
 
@@ -147,11 +147,11 @@ GuardDuty の委任管理者はリージョンごとに設定します。使う�
 | 委任管理者が登録されている | 各サービスの設定画面、または `aws organizations list-delegated-administrators` |
 | ルートユーザーで作業していない | 管理アカウントの CloudTrail で、ルートユーザーの操作がないこと |
 
-## Terraform でランディングゾーンを作るか
+## ランディングゾーンをコンソールで作る理由
 
 AWS プロバイダには、ランディングゾーンを作るリソース `aws_controltower_landing_zone` があります。設定は、ランディングゾーンの設定を書いた JSON（マニフェスト）とバージョンで指定します。作成、変更、削除のそれぞれに最大 120 分かかる前提で作られています。
 
-本書では、ランディングゾーンはコンソールで作ります。一度作れば頻繁に変えるものではなく、作成中の失敗をコンソールで確かめながら進めるほうが安全だからです。Terraform で管理したくなった場合は、作ったランディングゾーンを後から取り込めます（第 11 章）。
+この本では、ランディングゾーンはコンソールで作ります。一度作れば頻繁に変えるものではなく、作成中の失敗をコンソールで確かめながら進めるほうが安全だからです。Terraform で管理したくなった場合は、作ったランディングゾーンを後から取り込めます（第 11 章）。
 
 ## Control Tower を使わない場合（コラム）
 
@@ -162,7 +162,7 @@ Control Tower を使わない場合は、この章で Control Tower に任せた
 | 組織の証跡と、Log Archive のバケット | Organizations の組織の証跡と、S3 のバケット（Terraform） |
 | 各アカウントの Config の記録 | StackSets で各アカウントに配る（第 11 章） |
 | Security Tooling から各アカウントへのロール | StackSets で各アカウントに配る |
-| OU ごとのコントロール | SCP（第 15 章）と、Config ルール や Security Hub CSPM の標準（第 13 章） |
+| OU ごとのコントロール | SCP（第 15 章）と、Config ルールや Security Hub CSPM の標準（第 13 章） |
 | Account Factory | Organizations でのアカウント作成と、ベースラインの配布（第 17 章） |
 
 ## チェックリスト

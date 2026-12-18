@@ -54,10 +54,10 @@ VPC の共有では、サブネットの持ち主（network のアカウント�
 
 Transit Gateway は、接続（アタッチメント）ごとの時間と、通る通信量で料金がかかります（[Transit Gateway の料金](https://aws.amazon.com/transit-gateway/pricing/)、2026 年 12 月時点）。
 
-一人で管理する場合、本書では次のように勧めます。
+一人で管理する場合、この本では次のように勧めます。
 
 - 社内ネットワークとの接続を共有したいだけなら、Transit Gateway を network のアカウントに置き、各アカウントの VPC をつなぐ。アカウントごとに VPC が分かれるので、第 3 章で説明した分離が保てる
-- 同じシステムの本番と開発で、ネットワークの設定を揃えたいだけなら、VPC の共有も選択肢になる。ただし、本番と開発で同じ VPC を共有しない
+- 同じシステムの本番と開発で、ネットワークの設定をそろえたいだけなら、VPC の共有も選択肢になる。ただし、本番と開発で同じ VPC を共有しない
 - VPC ピアリングは、つなぐ VPC が 2〜3 個で増える予定がない場合だけ使う
 
 ## インターネットへの出口
@@ -75,8 +75,8 @@ Transit Gateway は、接続（アタッチメント）ごとの時間と、通�
 
 アカウントをまたいで名前解決をするには、次の 2 つを使います。
 
-- Route 53 のプライベートホストゾーン：VPC の中だけで使う DNS のゾーン
-- Route 53 Resolver のルール：社内 DNS への問い合わせの転送などを決めるルール。RAM で組織のアカウントと共有でき、共有された側は使えるが変更や削除はできない（[Resolver のルール](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver-rules-managing.html)、2026 年 12 月時点）
+- Route 53 のプライベートホストゾーンは、VPC の中だけで使う DNS のゾーンです。
+- Route 53 Resolver のルールは、社内 DNS への問い合わせの転送などを決めるルールです。RAM で組織のアカウントと共有でき、共有された側は使えますが、変更や削除はできません（[Resolver のルール](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver-rules-managing.html)、2026 年 12 月時点）
 
 社内 DNS と連携する場合は、network のアカウントに Resolver のエンドポイントとルールを作り、ルールを各アカウントに共有します。
 
@@ -91,7 +91,7 @@ Transit Gateway は、接続（アタッチメント）ごとの時間と、通�
 
 ## 環境ごとの分離
 
-ネットワークの分離は、アカウントの分離（第 3 章）と揃えます。
+ネットワークの分離は、アカウントの分離（第 3 章）とそろえます。
 
 - SDLC の VPC から Prod の VPC に通信できないようにする。Transit Gateway のルートテーブルを Prod と SDLC で分ける
 - 顧客に提供するサービス（CustomerFacing）は、社内ネットワークとつながない（第 19 章）
@@ -99,7 +99,7 @@ Transit Gateway は、接続（アタッチメント）ごとの時間と、通�
 
 インターネットとの通信そのものを止めたい OU には、VPC のパブリックアクセスのブロックを宣言型ポリシーで付ける方法もあります（第 15 章）。これは、アカウントとリージョンの単位で、インターネットゲートウェイを通る通信を止める機能です（[VPC のパブリックアクセスのブロック](https://docs.aws.amazon.com/vpc/latest/userguide/security-vpc-bpa.html)、2026 年 12 月時点）。
 
-組織全体で、セキュリティグループや WAF のルールを揃えたい場合は、Firewall Manager を使います。Firewall Manager の委任管理者は、第 10 章で Security Tooling に登録してあります。アカウントが少ないうちは、各アカウントの Terraform で揃えるだけでも足ります。
+組織全体で、セキュリティグループや WAF のルールをそろえたい場合は、Firewall Manager を使います。Firewall Manager の委任管理者は、第 10 章で Security Tooling に登録してあります。アカウントが少ないうちは、各アカウントの Terraform でそろえるだけでも足ります。
 
 ## Terraform での管理
 

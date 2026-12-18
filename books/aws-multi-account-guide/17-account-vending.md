@@ -57,7 +57,7 @@ Control Tower を使っている場合、アカウントは Account Factory で�
 | Account Factory for Terraform（AFT） | アカウントの申請を Terraform のファイルで書き、パイプラインで作る | アカウントの作成が多く、作成後のカスタマイズも自動にしたい |
 | Terraform の `aws_organizations_account` | Organizations で直接作る | Control Tower を使っていない場合だけ |
 
-AFT は、アカウントの申請を Terraform のファイルとして書き、GitOps の形で作成と更新を自動にする仕組みです（[AFT](https://docs.aws.amazon.com/controltower/latest/userguide/taf-account-provisioning.html)、2026 年 12 月時点）。便利ですが、AFT 自体を動かすための専用のアカウントやパイプラインが必要で、それを保守する手間がかかります。本書が想定する数十アカウントまでの規模では、AFT は使わず、コンソールの Account Factory で作ることを勧めます。
+AFT は、アカウントの申請を Terraform のファイルとして書き、GitOps の形で作成と更新を自動にする仕組みです（[AFT](https://docs.aws.amazon.com/controltower/latest/userguide/taf-account-provisioning.html)、2026 年 12 月時点）。便利ですが、AFT 自体を動かすための専用のアカウントやパイプラインが必要で、それを保守する手間がかかります。この本が想定する数十アカウントまでの規模では、AFT は使わず、コンソールの Account Factory で作ることを勧めます。
 
 Account Factory で同時に進められるアカウントの操作（作成、更新、登録）は 5 つまでです（[Control Tower の制限](https://docs.aws.amazon.com/controltower/latest/userguide/limits.html)、2026 年 12 月時点）。移行などでまとめて作る場合は、5 つずつ進めます。
 
@@ -108,9 +108,9 @@ PR にしておけば、いつ、誰の申請で作ったかが履歴に残り�
 
 ### サンドボックスを用意する理由
 
-開発者が新しいサービスを試したいとき、試す場所がないと、本番や共有の開発環境で試してしまいます。サンドボックスは、壊しても誰も困らない、試すための場所です。
+開発者が新しいサービスを試したいとき、試す場所がないと、本番や共有の開発環境で試してしまいます。サンドボックスは、本番や共有の環境に影響を与えずに試すためのアカウントです。
 
-### 作り方の選び方
+### サンドボックスを分ける単位
 
 | 形 | よい点 | 注意点 |
 |---|---|---|
@@ -136,7 +136,7 @@ PR にしておけば、いつ、誰の申請で作ったかが履歴に残り�
   "Version": "2012-10-17",
   "Statement": [
     {
-      "Sid": "AllowOnlySmallInstances",
+      "Sid": "DenyLargeInstances",
       "Effect": "Deny",
       "Action": "ec2:RunInstances",
       "Resource": "arn:aws:ec2:*:*:instance/*",
@@ -158,8 +158,8 @@ PR にしておけば、いつ、誰の申請で作ったかが履歴に残り�
 
 アカウントの一覧は、次の 2 か所で持ちます。
 
-- Organizations のアカウントとタグ：実際にあるアカウントの一覧
-- Terraform のアカウントの変数：持ち主や用途など、運用に必要な情報
+- Organizations のアカウントとタグには、実際にあるアカウントの一覧が入ります。
+- Terraform のアカウントの変数には、持ち主や用途など、運用に必要な情報を書きます。
 
 この 2 つがずれていないかを、定期的に確かめます。Organizations にあって Terraform の一覧にないアカウントは、手順を通さずに作られたものです。持ち主がいなくなったアカウントは、第 22 章の棚卸しで見つけて、引き継ぐか閉じます。
 

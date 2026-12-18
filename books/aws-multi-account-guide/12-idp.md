@@ -37,7 +37,7 @@ Entra ID の場合、手順は次のとおりです（[Microsoft のチュート
 2. SAML のシングルサインオンを設定する。Entra ID のフェデレーションのメタデータを Identity Center に、Identity Center のメタデータを Entra ID に登録する
 3. Identity Center の ID ソースを「外部 ID プロバイダー」に変更する
 4. Identity Center の設定で自動プロビジョニングを有効にし、SCIM のエンドポイントとアクセストークンを控える
-5. Entra ID のアプリケーションのプロビジョニングの画面に、エンドポイントとトークンを入力し、接続をテストする
+5. Entra ID のアプリケーションの「プロビジョニング」の画面に、エンドポイントとトークンを入力し、接続をテストする
 6. 同期の範囲を「割り当てたユーザーとグループだけ」にし、AWS を使うグループをアプリケーションに割り当てる
 7. プロビジョニングを開始し、ログでユーザーとグループが同期されたことを確かめる
 
@@ -55,7 +55,7 @@ Entra ID の場合、手順は次のとおりです（[Microsoft のチュート
 
 第 10 章で Identity Center のディレクトリにユーザーを作って始めた場合も、後から外部の IdP に切り替えられます。切り替えても、Identity Center にあるユーザー、グループ、メンバーシップ、割り当ては残ります（[ID ソースを変更するときの注意](https://docs.aws.amazon.com/singlesignon/latest/userguide/manage-your-identity-source-considerations.html)、2026 年 12 月時点）。
 
-ただし、切り替えた後の割り当てが効くのは、IdP から届くユーザー名が、Identity Center にあるユーザー名と一致する場合だけです。切り替えの前に、両方のユーザー名の形式（メールアドレスかどうかなど）を揃えておきます。切り替えた時点でログインしているセッションは、自動では切れず、セッションの長さの上限まで続きます。
+ただし、切り替えた後の割り当てが効くのは、IdP から届くユーザー名が、Identity Center にあるユーザー名と一致する場合だけです。切り替えの前に、両方のユーザー名の形式（メールアドレスかどうかなど）をそろえておきます。切り替えた時点でログインしているセッションは、自動では切れず、セッションの長さの上限まで続きます。
 
 ## IdP のグループを使えない場合
 
@@ -74,7 +74,7 @@ IdP のグループを AWS の権限に使えない状況は、主に 2 つあ�
 
 Entra ID の管理単位の範囲でグループ管理者を割り当てるには、Entra ID P1 または P2 のライセンスが必要です（[Entra ID のロールの割り当て](https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/manage-roles-portal)、2026 年 12 月時点）。
 
-本書では、まず委任を依頼し、難しければ Identity Center の側でグループを持つことを勧めます。Identity Center の側でグループを持つ場合、ユーザーの削除は IdP から同期されるため、退職した人がログインできなくなる点は変わりません。ただし、異動のときのグループの付け替えは、自分で行う必要があります。
+この本では、まず委任を依頼し、難しければ Identity Center の側でグループを持つことを勧めます。Identity Center の側でグループを持つ場合、ユーザーの削除は IdP から同期されるため、退職した人がログインできなくなる点は変わりません。ただし、異動のときのグループの付け替えは、自分で行う必要があります。
 
 IdP の管理者に委任を依頼するときは、次のような説明を添えます。
 
@@ -89,7 +89,7 @@ AWS のアクセス管理のため、Entra ID に「AWS_」で始まるグルー
 
 ## グループの設計と命名
 
-グループの名前から、どのアカウントにどの権限で入れるかが分かるようにします。本書では、次の形式を使います。
+グループの名前から、どのアカウントにどの権限で入れるかが分かるようにします。この本では、次の形式を使います。
 
 ```text
 AWS_<アカウントのまとまり>_<許可セット>
@@ -98,10 +98,10 @@ AWS_<アカウントのまとまり>_<許可セット>
 | グループ | 許可セット | 割り当てるアカウント |
 |---|---|---|
 | AWS_Workloads-Prod_ReadOnly | ReadOnly | Workloads の Prod のすべて |
-| AWS_Workloads-SDLC_Developer | Developer | Workloads の SDLC のすべて |
-| AWS_Security_SecurityAudit | SecurityAudit | すべてのアカウント |
-| AWS_Platform_Admin | AdministratorAccess | Infrastructure と Security のアカウント |
-| AWS_Management_Admin | AdministratorAccess | 管理アカウントだけ |
+| AWS_Workloads-SDLC_PowerUser | PowerUser | Workloads の SDLC のすべて |
+| AWS_Security_ReadOnly | ReadOnly | すべてのアカウント |
+| AWS_Platform_Admin | Admin | Infrastructure と Security のアカウント |
+| AWS_Management_OrgAdmin | OrgAdmin | 管理アカウントだけ |
 
 許可セットの分け方は第 6 章で決めました。管理アカウントに入るグループは、ほかのグループと分け、メンバーを最小限にします。一人で管理している場合でも、日常の作業には AWS_Platform_Admin のような管理アカウント以外のグループを使い、管理アカウントに入るのは組織の設定を変えるときだけにします。
 
@@ -117,8 +117,8 @@ locals {
       permission_set = "ReadOnly"
       accounts       = ["666666666666", "777777777777"]
     }
-    "AWS_Workloads-SDLC_Developer" = {
-      permission_set = "Developer"
+    "AWS_Workloads-SDLC_PowerUser" = {
+      permission_set = "PowerUser"
       accounts       = ["888888888888"]
     }
   }
@@ -184,15 +184,15 @@ IdP とつないだ後は、AWS へのアクセスは IdP のグループで決�
 
 IdP が止まったり、Identity Center に障害が起きたりすると、誰も AWS にログインできなくなります。その間に事故が起きても対応できません。そのときに使う入り口を、緊急用のアクセス（break-glass）と呼びます。
 
-### AWS の考え方
+### AWS のドキュメントが示す方法
 
 Identity Center のドキュメントは、Identity Center が使えないときのために、IdP から IAM に直接つなぐ緊急用のアカウントを用意し、障害が起きる前に設定して、定期的に試しておくことを勧めています（[緊急時のコンソールへのアクセス](https://docs.aws.amazon.com/singlesignon/latest/userguide/emergency-access.html)、2026 年 12 月時点）。ただしこの方法は、IdP が動いていることが前提です。
 
 IdP も使えない場合について、Well-Architected フレームワークの以前の版のセキュリティの柱は、緊急用のアクセスだけに使う専用のアカウントを用意し、そこに強いパスワードと MFA を設定した IAM ユーザーを作っておく方法を示しています。あわせて、そのアカウントへのログインと操作を EventBridge で見張ること、定期的に試すこと、使った後は認証情報を替えることを勧めています（[緊急用のアクセスの手順](https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/sec_permissions_emergency_process.html)、2026 年 12 月時点。このページは過去の版として残されているものです）。
 
-### 本書の方式
+### 専用のアカウントに IAM ユーザーを置く方式
 
-本書では、IdP と Identity Center のどちらが止まっても使えるように、専用のアカウントに IAM ユーザーを置く方式を取ります。
+この本では、IdP と Identity Center のどちらが止まっても使えるように、専用のアカウントに IAM ユーザーを置く方式を取ります。
 
 - Security OU に、緊急用のアクセスだけに使うアカウント（break-glass）を作る（第 9 章）
 - break-glass のアカウントに、緊急用の IAM ユーザーを作る。持つ人は第 8 章で決めた人（例：自分と上司）で、1 人に 1 ユーザー
@@ -238,7 +238,7 @@ resource "aws_cloudwatch_event_rule" "break_glass_sign_in" {
 
 ### 定期的に試す
 
-緊急用のアクセスは、いざというときに使えなければ意味がありません。半年に 1 回などの間隔で、実際にログインし、ロールを引き受けられること、通知が届くことを確かめます。試した後は、パスワードを替えます。保管と引き継ぎの方法は第 23 章で扱います。
+緊急用のアクセスは、半年に 1 回などの間隔で、実際にログインし、ロールを引き受けられること、通知が届くことを確かめます。試した後は、パスワードを替えます。保管と引き継ぎの方法は第 23 章で扱います。
 
 ## メンバーアカウントのルートユーザー
 
@@ -260,7 +260,7 @@ resource "aws_cloudwatch_event_rule" "break_glass_sign_in" {
 - [ ] IdP の管理者と、Identity Center の管理者（自分）の作業範囲を決めた
 - [ ] IdP のグループを使えるか確かめ、使えない場合の選択肢を決めた
 - [ ] グループの命名と、グループ・許可セット・アカウントの対応表を作った
-- [ ] Identity Center のディレクトリから切り替える場合、ユーザー名の形式を揃えた
+- [ ] Identity Center のディレクトリから切り替える場合、ユーザー名の形式をそろえた
 
 ### 接続の後
 

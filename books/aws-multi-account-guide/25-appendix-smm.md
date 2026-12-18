@@ -1,5 +1,5 @@
 ---
-title: "付録 A: セキュリティ成熟度モデルと本の章の対応表"
+title: "付録 A: セキュリティ成熟度モデルとこの本の章の対応表"
 ---
 
 この付録では、AWS が公開しているセキュリティ成熟度モデルの項目と、この本の章の対応をまとめます。自社の取り組みが成熟度モデルのどの段階まで進んでいるかを確かめたり、ある項目をこの本のどこで扱っているかを引いたりするときに使います。
@@ -24,7 +24,7 @@ AWS のセキュリティ成熟度モデル（[AWS Security Maturity Model](http
 | 3. ルールで防ぐ（第 15 章） | Foundational |
 | 4. 仕組み化と運用（第 17 章、第 22〜24 章） | Foundational の残りと Efficient の一部 |
 
-成熟度モデルでは、マルチアカウントの構成（Adopt a multi-account structure）と、SCP と RCP による制限（Set guardrails with SCPs and RCPs）は、どちらも Foundational の項目です。一方、脅威の検出（Detect active threats）とセキュリティの態勢の評価（Evaluate cloud security posture）は Quick Wins に入っています。この本が「検出から始め、予防で塞ぐ」順番で進めるのは、この並びに沿っています。
+成熟度モデルでは、マルチアカウントの構成（Adopt a multi-account structure）と、SCP と RCP による制限（Set guardrails with SCPs and RCPs）は、どちらも Foundational の項目です。一方、脅威の検出（Detect active threats）とセキュリティの態勢の評価（Evaluate cloud security posture）は Quick Wins に入っています。この本が検出を予防より先に置いているのは、この並びに沿っています。
 
 ## 対応表の見方
 

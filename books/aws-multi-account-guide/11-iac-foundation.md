@@ -2,9 +2,9 @@
 title: "設定をコードで管理する準備（IaC）"
 ---
 
-この章では、組織の設定（OU、SCP、許可セットと割り当てなど）をコードで管理するための準備をします。IaC のツールの選び方、Terraform の最低限の使い方、state と実行ロールを置く場所、新しいアカウントに最初から入れておくもの、Control Tower との境界、コンソールで作ったものの取り込み、変更の流れを扱います。
+この章では、組織の設定（OU、SCP、許可セットと割り当てなど）をコードで管理するための準備をします。設定をコードで管理することを IaC（Infrastructure as Code）と呼びます。IaC のツールの選び方、Terraform の最低限の使い方、state と実行ロールを置く場所、新しいアカウントに最初から入れておくもの、Control Tower との境界、コンソールで作ったものの取り込み、変更の流れを扱います。
 
-一人で組織を管理していると、「この SCP はいつ、なぜ付けたのか」を自分でも思い出せなくなります。コンソールでの変更は記録が残りにくく、担当者が替わったときに再現もできません。設定をコードにしておけば、変更の理由は PR に残り、同じ構成を作り直すこともできます。ただし、最初からすべてをコードで作る必要はありません。本書では、まずコンソールで作り、落ち着いてからコードに取り込む順番を勧めます。
+一人で組織を管理していると、「この SCP はいつ、なぜ付けたのか」を自分でも思い出せなくなります。コンソールでの変更は記録が残りにくく、担当者が替わったときに再現もできません。設定をコードにしておけば、変更の理由はプルリクエスト（PR）に残り、同じ構成を作り直すこともできます。ただし、最初からすべてをコードで作る必要はありません。この本では、まずコンソールで作り、落ち着いてからコードに取り込む順番を勧めます。
 
 Terraform を書いたことがない読者も想定しています。この章のコードは、組織の設定に必要な部分だけを抜き出したものです。
 
@@ -17,11 +17,11 @@ Terraform を書いたことがない読者も想定しています。この章�
 | CloudFormation（StackSets） | 一部は扱える | 扱えない | AWS が管理する | 新しいアカウントへの共通設定の配布 |
 | CDK | CloudFormation と同じ | 扱えない | AWS が管理する（CloudFormation） | アプリケーションの構成 |
 
-本書では、組織の設定は Terraform で管理し、新しいアカウントに最初から入れておく設定だけを StackSets で配ります。Terraform を選ぶ理由は、IdP のグループ（第 12 章）や GitHub の設定も同じツールで扱えることと、組織の設定に関する資料が多いことです。
+この本では、組織の設定は Terraform で管理し、新しいアカウントに最初から入れておく設定だけを StackSets で配ります。Terraform を選ぶ理由は、IdP のグループ（第 12 章）や GitHub の設定も同じツールで扱えることと、組織の設定に関する資料が多いことです。
 
-Terraform は 1.6.0 以降、BSL 1.1 というライセンスになっています。社内で使う分には問題になりにくいライセンスですが、気になる場合は、Linux Foundation の配下にある OpenTofu を使えます。本書のコードは、OpenTofu でもほぼそのまま動く範囲で書きます。
+Terraform は 1.6.0 以降、BSL 1.1 というライセンスになっています。社内で使う分には問題になりにくいライセンスですが、気になる場合は、Linux Foundation の配下にある OpenTofu を使えます。この本のコードは、OpenTofu でもほぼそのまま動く範囲で書きます。
 
-開発チームがアプリケーションを CDK で作っている場合は、無理に揃える必要はありません。アプリケーションは CDK、組織の土台は Terraform と、範囲で分けます。
+開発チームがアプリケーションを CDK で作っている場合は、無理にそろえる必要はありません。アプリケーションは CDK、組織の土台は Terraform と、範囲で分けます。
 
 ## Terraform の最低限の使い方
 
@@ -34,7 +34,7 @@ Terraform は、作りたいリソースをコードで書き、今の状態と�
 | apply | plan の差分を実際に適用する |
 | state | Terraform が管理しているリソースの記録。これをもとに差分を計算する |
 
-本書のコードは、2026 年 12 月時点の最新の安定版である Terraform 1.17.3 と、AWS プロバイダ 6.75.0 で書いています。バージョンはコードの中で固定します。
+この本のコードは、2026 年 12 月時点の最新の安定版である Terraform 1.17.3 と、AWS プロバイダ 6.75.0 で書いています。バージョンはコードの中で固定します。
 
 ```hcl
 terraform {
@@ -51,7 +51,7 @@ terraform {
 
 ## state と実行ロールを置くアカウント
 
-state には、管理しているリソースの ID や設定がすべて入ります。管理アカウントに置くと、管理アカウントに入る人と回数が増えるため、本書では第 10 章で作った shared-services のアカウントに置きます。
+state には、管理しているリソースの ID や設定がすべて入ります。管理アカウントに置くと、管理アカウントに入る人と回数が増えるため、この本では第 10 章で作った shared-services のアカウントに置きます。
 
 組織の設定を変更する操作（OU や SCP の作成など）は、管理アカウントか、委任管理者のアカウントでしかできません。そこで、管理アカウントに Terraform 専用のロールを作り、shared-services から、そのロールを引き受けて操作します。
 
@@ -95,7 +95,7 @@ state のバケットには、バージョニングを有効にし、パブリ�
 
 新しいアカウントには、Terraform の実行ロールのように、最初から入っていてほしいものがあります。これを Terraform で入れようとすると、「Terraform で操作するためのロールを、Terraform で作る」という順番の問題が起きます。
 
-本書では、こうした共通の設定を CloudFormation の StackSets で配ります。サービスマネージドのアクセス許可で StackSets を作り、自動デプロイを有効にすると、対象の OU にアカウントが追加されたときに自動で配られます（[自動デプロイ](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/stacksets-orgs-manage-auto-deployment.html)、2026 年 12 月時点）。
+この本では、こうした共通の設定を CloudFormation の StackSets で配ります。サービスマネージドのアクセス許可で StackSets を作り、自動デプロイを有効にすると、対象の OU にアカウントが追加されたときに自動で配られます（[自動デプロイ](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/stacksets-orgs-manage-auto-deployment.html)、2026 年 12 月時点）。
 
 | アカウントの動き | 自動デプロイの動作 |
 |---|---|
@@ -105,10 +105,10 @@ state のバケットには、バージョニングを有効にし、パブリ�
 
 自動デプロイの設定は StackSets ごとに 1 つで、OU やアカウントごとには変えられません。また、AWS は自動デプロイを使うときに、マネージド実行（同時に動く操作の調整）を有効にすることを勧めています。
 
-本書で配るのは、次のようなものです。
+この本で配るのは、次のようなものです。
 
 - Terraform の実行ロール（shared-services から引き受けられるもの）
-- 緊急用のアクセスのアカウントから引き受けられるロール（第 12 章）
+- break-glass のアカウントから引き受けられるロール（第 12 章）
 
 サービスマネージドの StackSets は、管理アカウントには配られません。管理アカウントの Terraform 用ロールは、前の節のとおり別に作ります。
 
@@ -156,7 +156,7 @@ Control Tower が作ったものを Terraform で変更すると、ドリフト�
 - Organizations でアカウントを作ったり、招待したり、移動したりしても、そのアカウントは Control Tower に登録されない
 - `FullAWSAccess` の SCP は付けたままにし、ほかの SCP とまとめない
 
-本書では、次のように分担します。
+この本では、次のように分担します。
 
 | もの | 管理する方法 |
 |---|---|
@@ -206,7 +206,7 @@ resource "aws_organizations_organizational_unit" "workloads" {
 
 一人で管理していると、PR を見る人が自分しかいないこともあります。それでも、plan の結果を読んでからマージするだけで、思わぬ削除や変更に気付けます。
 
-GitHub Actions から AWS に入るときは、長期のアクセスキーを使わず、OIDC で一時的な認証情報を受け取ります。IAM に GitHub の OIDC プロバイダ（`https://token.actions.githubusercontent.com`）を登録し、ロールの信頼ポリシーで、受け付けるリポジトリとブランチを絞ります（[GitHub の OIDC の設定](https://docs.github.com/en/actions/security-for-github-actions/security-hardening-your-deployments/configuring-openid-connect-in-amazon-web-services)、2026 年 12 月時点）。
+GitHub Actions から AWS に入るときは、長期のアクセスキーを使わず、OIDC（外部のサービスの ID を AWS が信頼するための標準の仕組み）で一時的な認証情報を受け取ります。IAM に GitHub の OIDC プロバイダ（`https://token.actions.githubusercontent.com`）を登録し、ロールの信頼ポリシーで、受け付けるリポジトリとブランチを絞ります（[GitHub の OIDC の設定](https://docs.github.com/en/actions/security-for-github-actions/security-hardening-your-deployments/configuring-openid-connect-in-amazon-web-services)、2026 年 12 月時点）。
 
 ```json
 {
@@ -235,9 +235,9 @@ plan 用と apply 用でロールを分け、plan 用のロールは読み取り
 
 コンソールでの変更が紛れ込んでいないかは、定期的に `terraform plan` を実行して確かめます。週に 1 回、GitHub Actions で plan を実行し、差分があれば通知します。
 
-## CI/CD のアカウントを分けるか
+## CI/CD 専用のアカウントを作る時期
 
-最初は、Terraform の実行環境を shared-services に置いたままで構いません。アプリケーションのデプロイのパイプラインが増えてきて、組織の設定と権限を分けたくなったら、第 9 章の Deployments OU を作り、パイプライン専用のアカウントを置きます。
+最初は、Terraform の実行環境を shared-services に置いたままでかまいません。アプリケーションのデプロイのパイプラインが増えてきて、組織の設定と権限を分けたくなったら、第 9 章の Deployments OU を作り、パイプライン専用のアカウントを置きます。
 
 ## Control Tower を使わない場合（コラム）
 

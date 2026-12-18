@@ -30,14 +30,14 @@ ID ソースは、ユーザーとグループをどこで管理するかの設�
 
 会社で IdP を使っているなら、外部の IdP をつなぐのが基本です。退職した人のアカウントを IdP で止めれば、AWS にもログインできなくなります。主な IdP の違いは次のとおりです（2026 年 12 月時点）。
 
+SCIM は、IdP のユーザーやグループを、ほかのサービスに自動で同期するための仕組みです。
+
 | ID ソース | ユーザーの自動同期 | グループの自動同期 | 注意点 |
 |---|---|---|---|
 | Microsoft Entra ID | できる（SCIM） | できる（SCIM） | 入れ子になったグループの中のユーザーは同期されない（[Entra ID の手順](https://docs.aws.amazon.com/singlesignon/latest/userguide/idp-microsoft-entra.html)） |
 | Google Workspace | できる（SCIM） | できない | グループは Identity Center の側で作る（[Google Workspace の手順](https://docs.aws.amazon.com/singlesignon/latest/userguide/gs-gwp.html)） |
 | Okta | できる（SCIM） | できる | グループは Okta の Group Push で同期する（[Okta の手順](https://docs.aws.amazon.com/singlesignon/latest/userguide/gs-okta.html)） |
 | Identity Center のディレクトリ | 不要（直接作る） | 不要（直接作る） | 入社・退職のたびに手で登録・削除する |
-
-SCIM は、IdP のユーザーやグループを、ほかのサービスに自動で同期するための仕組みです。
 
 IdP がない会社や、IdP の管理権限を持っていない場合は、Identity Center のディレクトリで始めてもかまいません。あとから外部の IdP に切り替えることもできます（切り替えるときの注意点は第 12 章で扱います）。IdP とのつなぎ方、グループの命名、入社・異動・退職の流れは第 12 章で扱います。
 
@@ -77,7 +77,7 @@ Identity Center には、組織インスタンスとアカウントインスタ�
 - 管理アカウントに割り当てた許可セットは変更できない
 - Identity Center のインスタンス自体は、管理アカウントに残る
 
-AWS は、ID ソースの変更、SCIM のトークンの管理、セッションの長さの設定といった Identity Center 自体の設定を、許可セットの管理とは別の担当にすることを勧めています。担当者が一人だと同じ人が両方を持つことになりますが、少なくとも Identity Center 自体の設定は管理アカウントでしか変えない、と分けておくと、委任管理者のアカウントが侵害されたときの被害を抑えられます。
+AWS は、ID ソースの変更、SCIM のトークンの管理、セッションの長さの設定といった Identity Center 自体の設定を、許可セットの管理とは別の担当にすることを勧めています。担当者が一人だと、同じ人が両方を持つことになります。それでも、Identity Center 自体の設定は管理アカウントでしか変えないと決めておくと、委任管理者のアカウントが侵害されたときの被害を抑えられます。
 
 ## 許可セットの設計
 

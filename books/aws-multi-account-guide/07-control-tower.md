@@ -39,9 +39,9 @@ Control Tower 自体は無料です。ただし、Control Tower が有効にす�
 
 使わない場合の読み替えは、この章の最後のコラムと、各章の該当する節で書きます。
 
-## Landing Zone 4.0 の変更点
+## ランディングゾーン 4.0 の変更点
 
-ランディングゾーンにはバージョンがあり、2026 年 12 月時点で最新の 4.0 では、次の点が変わりました（[LZ 4.0 の主な変更点](https://docs.aws.amazon.com/controltower/latest/userguide/key-changes-lz-v4.html)）。
+ランディングゾーンにはバージョンがあり、2026 年 12 月時点で最新の 4.0 では、次の点が変わりました（[ランディングゾーン 4.0 の主な変更点](https://docs.aws.amazon.com/controltower/latest/userguide/key-changes-lz-v4.html)）。
 
 - Config、CloudTrail、セキュリティ担当のロール、Identity Center、Backup との統合を、それぞれ有効にするか選べるようになった。統合の間には依存関係がある（例えば、Config の統合を外すと、セキュリティ担当のロール、Identity Center、Backup の統合も外す必要がある）。どれを選ぶかは第 10 章で決める
 - Security OU の作成を強制しなくなった。統合で使うアカウントは、1 つの親 OU にまとめて置けばよい
@@ -74,7 +74,7 @@ Config の統合を外すと、Account Factory、検出のコントロール、O
 
 登録できなかったアカウントは、前提条件を直してから登録し直します。登録の前に確かめることがいくつかあるので、手順と確認項目は第 10 章で扱います。
 
-## 古い Landing Zone からの更新
+## 古いランディングゾーンからの更新
 
 前任者が Control Tower を導入していて、ランディングゾーンのバージョンが古い場合は、更新を検討します。更新には注意が必要です。更新に失敗しても前のバージョンには戻らず、状態が不定になる場合があります（[トラブルシューティング](https://docs.aws.amazon.com/controltower/latest/userguide/troubleshooting.html)、2026 年 12 月時点）。
 
@@ -115,7 +115,7 @@ resource "aws_controltower_control" "example" {
 
 どのコントロールを有効にするかは第 15 章で、Terraform を動かす環境は第 11 章で扱います。
 
-## Control Tower を使わない場合
+## Control Tower を使わない場合（コラム）
 
 Control Tower を使わない場合は、Control Tower が用意するものを自分で作ります。主に次のものです。
 

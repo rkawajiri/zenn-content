@@ -1,5 +1,5 @@
 ---
-title: "OU 設計"
+title: "OU（組織単位）の分け方"
 ---
 
 この章では、組織の OU（組織単位）をどう分けるかを決めます。AWS が推奨するアカウントと OU の構成をもとに、この本で使う OU ツリーを示し、社内向けのシステムと外向けのサービスをどう分けるか、新しいアカウントをどの OU に置くかの判断フローを説明します。
@@ -14,7 +14,7 @@ OU は、適用するルールの違いで分けます。AWS も、OU は会社�
 - 作った人（ベンダー）で分けない。ベンダーが変わっても、システムは残ります。
 - 子 OU は、ルールが違うときだけ作る。ルールが同じなら、同じ OU に入れます。
 
-## AWS の推奨アカウント構成（SRA）
+## AWS のセキュリティの参考構成
 
 AWS は、セキュリティの観点からのアカウント構成の参考として、AWS Security Reference Architecture（SRA）を公開しています。SRA では、次のアカウントと OU を置きます（[SRA のアーキテクチャ](https://docs.aws.amazon.com/prescriptive-guidance/latest/security-reference-architecture/architecture.html)、2026 年 12 月時点）。
 
@@ -29,7 +29,7 @@ AWS は、セキュリティの観点からのアカウント構成の参考と�
 
 Control Tower は、Security Tooling に当たるアカウントを「Audit（監査用のアカウント）」と呼びます。第 7 章の監査用のアカウントと、この表の Security Tooling は同じものです。この本では、Control Tower の画面の手順を書くとき以外は Security Tooling と呼びます。
 
-一人で管理する規模では、最初からすべてを作る必要はありません。最初に作るのは、管理アカウント、Log Archive、Security Tooling、緊急用のアクセスのアカウント（第 12 章）、共通の基盤用のアカウント（Terraform の実行環境など）の 5 つ程度で十分です。共通のネットワークが必要になったら Network のアカウントを足します（第 16 章）。
+一人で管理する規模では、最初からすべてを作る必要はありません。最初に作るのは、管理アカウント、Log Archive、Security Tooling、break-glass のアカウント（第 12 章）、共通の基盤用のアカウント（Terraform の実行環境など）の 5 つ程度で十分です。共通のネットワークが必要になったら Network のアカウントを足します（第 16 章）。
 
 ## AWS の推奨 OU
 
@@ -37,7 +37,7 @@ AWS は、推奨する OU を次のように示しています（[推奨 OU と�
 
 | OU | 役割 |
 |---|---|
-| Security | ログの保管、セキュリティの監視、緊急用のアクセスのアカウント |
+| Security | ログの保管、セキュリティの監視、break-glass のアカウント |
 | Infrastructure | ネットワークや IT サービスなど、共通の基盤 |
 | Workloads | 業務のシステム。社外向けのアプリケーションも含む |
 | Sandbox | 個人の実験用。社内のネットワークからは切り離す |
