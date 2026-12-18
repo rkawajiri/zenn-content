@@ -59,6 +59,14 @@ ACL を有効にしても、次の点に注意が必要です。
 - **カスタム権限：** 権限プロファイルの「Knowledge Base」項目で、ナレッジベースの作成と更新を制限できます。この制限を一般ユーザーのロール（Author、Reader）に割り当て、管理者には割り当てません。
 - **IAM のポリシー割り当て：** ナレッジベースに使える S3 バケットを絞ります。迂回への対策です。
 
+### 補足：S3 なら Amazon Macie も併用できる
+
+S3 をナレッジベースにする場合、Amazon Macie でバケットの中身を検査できます。
+
+- **機密データの検出：** 個人情報や認証情報などを含むファイルを見つけます。広い範囲に ACL を付けたフォルダに機密データが紛れていないかの確認に使えます。社内独自の機密区分（プロジェクトコードなど）は、カスタムデータ識別子で定義します。
+- **通知：** 検出結果は EventBridge に流れるので、後述の検知の仕組みと同じ通知先にまとめられます。
+- **限界：** Macie が見るのは S3 だけです。スペースへのアップロードやチャットへの添付は Quick の内部に保存されるので、対象外です。また、検出するのはデータの種類で、ACL が適切かどうかまでは判断しません。
+
 ## スペース機能ごと止めるのは現実的ではない
 
 カスタム権限で、アカウント全体のスペース機能を無効にすることはできます。ただ、スペースは Quick を使う理由の中心です。止めると利用者が個人の生成 AI ツールに流れ、かえってデータの行き先が見えなくなります。
@@ -272,6 +280,7 @@ fields source_type, source_name, consumed_source_size, user_arn
 | 層 | 対象 | 手段 |
 |---|---|---|
 | 方針 | 社内文書 | ACL 付きナレッジベース（作成は管理者のみ、IAM でバケットを制限） |
+| 検知 | ナレッジベースの元の S3 バケット | Macie の機密データ検出 |
 | 予防 | アップロードの量 | limit profile の容量上限 |
 | 予防 | 機密ファイル | DLP（Purview のラベル、ラベルなしの既定アクション、fail-closed） |
 | 共有の制御 | スペース・エージェントの共有先 | カスタム権限で禁止、または承認ワークフロー |
@@ -310,4 +319,5 @@ fields source_type, source_name, consumed_source_size, user_arn
 - [Monitoring with CloudWatch Logs](https://docs.aws.amazon.com/quick/latest/userguide/monitoring-cloudwatch-logs.html)
 - [Monitoring with AWS CloudTrail](https://docs.aws.amazon.com/quick/latest/userguide/monitoring-cloudtrail.html)
 - [ListSpaceResources API](https://docs.aws.amazon.com/quicksight/latest/APIReference/API_ListSpaceResources.html)
+- [Amazon Macie](https://aws.amazon.com/macie/)
 - [aws-samples/sample-quick-ai-governance](https://github.com/aws-samples/sample-quick-ai-governance)（AWS 公式の参考実装。サポート対象外）
