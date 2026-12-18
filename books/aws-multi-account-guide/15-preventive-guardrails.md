@@ -66,7 +66,7 @@ Control Tower を使わない場合は、自分で SCP を書きます。対象�
 
 ## SCP の例
 
-SCP は、第 5 章で説明したとおり、禁止したい操作を `Deny` で書く方式にします。どの例も、Control Tower が使うロールを条件で除外しています。除外しないと、Control Tower の操作まで拒否されます。
+SCP は、第 5 章で説明したとおり、禁止したい操作を `Deny` で書く方式にします。検出のサービスとバックアップの例では、Control Tower が使うロールと、設定を変える自社のロールを条件で除外しています。除外しないと、Control Tower や Terraform の操作まで拒否されます。
 
 ### 組織からの離脱の禁止
 
@@ -111,7 +111,7 @@ SCP は、第 5 章で説明したとおり、禁止したい操作を `Deny` �
         "ArnNotLike": {
           "aws:PrincipalArn": [
             "arn:aws:iam::*:role/AWSControlTowerExecution",
-            "arn:aws:iam::*:role/security-admin"
+            "arn:aws:iam::*:role/terraform-security"
           ]
         }
       }
@@ -120,7 +120,7 @@ SCP は、第 5 章で説明したとおり、禁止したい操作を `Deny` �
 }
 ```
 
-`security-admin` は、検出のサービスの設定を変える自社のロールの例です。`guardduty:UpdateDetector` は検出を止める操作にも使われますが、保護プランの設定の変更にも使われます。設定を変えるときは、例外のロールから行います。
+`terraform-security` は、第 13 章の Terraform が Security Tooling などで検出のサービスの設定を変えるときに使うロールの例です。名前は自社の実行ロールに合わせます。`guardduty:UpdateDetector` は検出を止める操作にも使われますが、保護プランの設定の変更にも使われます。設定を変えるときは、例外のロールから行います。
 
 ### IAM ユーザーとアクセスキーの作成の禁止
 
@@ -169,7 +169,10 @@ Workloads に付けます。
       "Resource": "*",
       "Condition": {
         "ArnNotLike": {
-          "aws:PrincipalArn": "arn:aws:iam::*:role/backup-admin"
+          "aws:PrincipalArn": [
+            "arn:aws:iam::*:role/AWSControlTowerExecution",
+            "arn:aws:iam::*:role/backup-admin"
+          ]
         }
       }
     }
@@ -254,6 +257,8 @@ AWS は、組織のデータを守る考え方をデータペリメーターと�
 | インスタンスのメタデータの既定値 | IMDSv2 を必須にする |
 
 この本では、まず AMI とスナップショットの公開のブロックを Root に付けます。どちらも、公開してしまう事故が実際に多く、正当な理由で公開することはほとんどないためです。VPC のパブリックアクセスのブロックは、インターネットに公開するサービスがある OU には付けられないので、Sandbox や社内向けの OU から検討します。
+
+S3 の公開は、第 2 章のアカウント単位のパブリックアクセスのブロックで防ぎます。新しいアカウントにも、第 11 章の StackSets の共通の設定でこのブロックを入れておきます。さらに、Workloads の SCP で `s3:PutAccountPublicAccessBlock` を禁止すると、アカウントの中からブロックを外せなくなります。
 
 ## 権限境界
 

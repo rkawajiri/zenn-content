@@ -84,7 +84,7 @@ Config の統合を外すと、Account Factory、検出のコントロール、O
 
 Account Factory は、決めた初期設定のとおりに新しいアカウントを作る機能です。AWS Service Catalog の仕組みの上で動いています（[Account Factory](https://docs.aws.amazon.com/controltower/latest/userguide/account-factory.html)、2026 年 12 月時点）。
 
-Terraform でアカウントを作る仕組みとして、AWS は Account Factory for Terraform（AFT）も提供しています。AFT は、専用のアカウントとパイプラインを別に用意して動かす仕組みで、数十アカウントの規模では準備と保守の負担のほうが大きくなります。この本では AFT は使わず、Account Factory と、Terraform でアカウントを作る方法を比べて選びます（第 17 章）。
+Terraform でアカウントを作る仕組みとして、AWS は Account Factory for Terraform（AFT）も提供しています。AFT は、専用のアカウントとパイプラインを別に用意して動かす仕組みで、数十アカウントの規模では準備と保守の負担のほうが大きくなります。この本では、まずコンソールの Account Factory を使います。AFT は、アカウントの作成が頻繁になったときの選択肢として第 17 章で触れます。
 
 ## ドリフトの原因と修正
 
@@ -113,7 +113,7 @@ resource "aws_controltower_control" "example" {
 }
 ```
 
-どのコントロールを有効にするかは第 15 章で、Terraform を動かす環境は第 11 章で扱います。
+この本で自分で有効にするコントロールは、リージョンの拒否（第 15 章）が中心です。強く推奨と選択のコントロールは、一覧を見て、自社の SCP と重ならないものから少しずつ足します。Terraform を動かす環境は第 11 章で扱います。
 
 ## Control Tower を使わない場合（コラム）
 

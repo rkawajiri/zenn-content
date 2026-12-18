@@ -112,7 +112,7 @@ SCP の書き方は、IAM のポリシーとほぼ同じです。2026 年 12 月
 }
 ```
 
-管理者用のロールだけを例外にしたい場合は、`Condition` を使います。次の例は、`OrgAdmin` という名前のロール以外が IAM ユーザーを作ることを禁止します。
+管理者用のロールだけを例外にしたい場合は、`Condition` を使います。次の例は、Identity Center の Admin の許可セットで入った人（IAM では `AWSReservedSSO_Admin_` で始まる名前のロールになる）以外が、IAM ユーザーを作ることを禁止します。
 
 ```json
 {
@@ -125,7 +125,7 @@ SCP の書き方は、IAM のポリシーとほぼ同じです。2026 年 12 月
       "Resource": "*",
       "Condition": {
         "ArnNotLike": {
-          "aws:PrincipalArn": "arn:aws:iam::*:role/OrgAdmin"
+          "aws:PrincipalArn": "arn:aws:iam::*:role/aws-reserved/sso.amazonaws.com/*AWSReservedSSO_Admin_*"
         }
       }
     }

@@ -41,7 +41,7 @@ IAM ユーザーとアクセスキーの状況は、IAM の認証情報レポー
 |---|---|---|
 | 単独のアカウント | 自社の組織から招待し、アカウントの側で受け入れる | 招待の有効期限は 15 日（第 4 章） |
 | 別の Organization | 組織の間で直接移す | 条件がある（下記） |
-| パートナー経由の契約 | パートナーの契約の方式による（第 8 章） | パートナーの Organization の中にある場合は、パートナーとの相談から始める |
+| パートナー経由の契約 | パートナーの契約の方式による（第 8 章） | パートナーの Organization の中にある場合は、パートナーとの相談から始める。移し方は、上の「別の Organization」と同じ直接の移行か、いったん単独のアカウントに戻してからの招待になる。請求を切り替える時期もパートナーと決める |
 | ベンダーの名義 | 持ち主を自社に変えてから、単独のアカウントとして招待する | ルートユーザーのメールアドレス、支払い方法、契約の名義を自社に変える交渉が必要 |
 
 別の Organization から移す場合、2025 年 11 月から、いったん単独のアカウントに戻さずに、組織の間で直接移せるようになりました。条件は次のとおりです（[組織の間でのアカウントの移行](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_account_migration.html)、2026 年 12 月時点）。
@@ -90,7 +90,7 @@ Transitional OU にいる間に、次のことを行います。
 - 人の利用が Identity Center に移っている
 - 検出の結果のうち、CRITICAL と HIGH が片付いている
 
-Control Tower に登録したアカウントを別の OU に移すときは、Account Factory から行います（第 17 章）。
+Control Tower に登録したアカウントを登録済みの別の OU に移すと、Control Tower はそれをドリフト（アカウントの OU の移動）として扱います。移した後に、Control Tower のコンソールでアカウントを更新して、ドリフトを解消します。前の OU の SCP や Config ルールのコントロールが残る場合があるので、更新の後に確かめます（[ドリフト](https://docs.aws.amazon.com/controltower/latest/userguide/drift.html)、[アカウントの更新](https://docs.aws.amazon.com/controltower/latest/userguide/updating-account-factory-accounts.html)、2026 年 12 月時点）。
 
 ## IAM ユーザーから Identity Center とロールへ
 

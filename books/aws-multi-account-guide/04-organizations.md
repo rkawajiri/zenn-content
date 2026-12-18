@@ -149,7 +149,7 @@ OU、ポリシー、アカウントは、Terraform の `aws_organizations_*` の
 | `aws_organizations_policy_attachment` | ポリシーを Root、OU、アカウントに付ける |
 | `aws_organizations_delegated_administrator` | 委任管理者の登録 |
 
-例えば、Root の下に OU を 1 つ作るコードは次のようになります。
+例えば、Root の下に OU を 1 つ作るコードは次のようになります。Terraform の使い方は第 11 章で扱うので、ここではコードが読めなくても先に進んでかまいません。
 
 ```hcl
 data "aws_organizations_organization" "this" {}

@@ -53,6 +53,10 @@ IdP がない会社や、IdP の管理権限を持っていない場合は、Ide
 
 割り当てを変えると、Identity Center が各アカウントのロールを作ったり消したりします。各アカウントで IAM ロールを手で作る必要はありません。
 
+### MFA
+
+Identity Center のログインには、MFA を必須にします。Identity Center のディレクトリを使う場合は、Identity Center の認証の設定で MFA を必須にします。会社の IdP を使う場合は、ログインの認証は IdP が行うので、MFA も IdP の側で必須にします（第 12 章）。
+
 ## 組織インスタンスとアカウントインスタンス
 
 Identity Center には、組織インスタンスとアカウントインスタンスの 2 種類があります（[インスタンスの種類](https://docs.aws.amazon.com/singlesignon/latest/userguide/identity-center-instances.html)、2026 年 12 月時点）。
@@ -199,6 +203,7 @@ Terraform を動かす環境は第 11 章で作ります。それまではコン
 
 - [ ] Identity Center を組織インスタンスで有効にしている
 - [ ] ID ソースを決めている（会社の IdP か、Identity Center のディレクトリか）
+- [ ] ログインに MFA を必須にしている（IdP を使う場合は IdP の側で）
 - [ ] 割り当てはグループに対して行っている（管理アカウントの許可セットを除く）
 - [ ] 管理アカウント用の許可セットを別に作り、個人に割り当てている
 - [ ] 許可セットのセッションの長さを、権限の強さに合わせて決めている

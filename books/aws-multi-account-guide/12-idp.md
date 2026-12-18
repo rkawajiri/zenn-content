@@ -40,6 +40,7 @@ Entra ID の場合、手順は次のとおりです（[Microsoft のチュート
 5. Entra ID のアプリケーションの「プロビジョニング」の画面に、エンドポイントとトークンを入力し、接続をテストする
 6. 同期の範囲を「割り当てたユーザーとグループだけ」にし、AWS を使うグループをアプリケーションに割り当てる
 7. プロビジョニングを開始し、ログでユーザーとグループが同期されたことを確かめる
+8. Entra ID の条件付きアクセスで、このアプリケーションへのログインに MFA を必須にする
 
 同期について、次の点に注意します。
 
@@ -53,7 +54,7 @@ Entra ID の場合、手順は次のとおりです（[Microsoft のチュート
 
 ### Identity Center のディレクトリから切り替える場合
 
-第 10 章で Identity Center のディレクトリにユーザーを作って始めた場合も、後から外部の IdP に切り替えられます。切り替えても、Identity Center にあるユーザー、グループ、メンバーシップ、割り当ては残ります（[ID ソースを変更するときの注意](https://docs.aws.amazon.com/singlesignon/latest/userguide/manage-your-identity-source-considerations.html)、2026 年 12 月時点）。
+第 10 章で Identity Center のディレクトリにユーザーを作って始めた場合も、後から外部の IdP に切り替えられます。外部の IdP に切り替えた後は、Identity Center のコンソールでユーザーを直接作れなくなり、ユーザーは IdP の側で作ります。切り替えても、Identity Center にあるユーザー、グループ、メンバーシップ、割り当ては残ります（[ID ソースを変更するときの注意](https://docs.aws.amazon.com/singlesignon/latest/userguide/manage-your-identity-source-considerations.html)、2026 年 12 月時点）。
 
 ただし、切り替えた後の割り当てが効くのは、IdP から届くユーザー名が、Identity Center にあるユーザー名と一致する場合だけです。切り替えの前に、両方のユーザー名の形式（メールアドレスかどうかなど）をそろえておきます。切り替えた時点でログインしているセッションは、自動では切れず、セッションの長さの上限まで続きます。
 
@@ -101,9 +102,9 @@ AWS_<アカウントのまとまり>_<許可セット>
 | AWS_Workloads-SDLC_PowerUser | PowerUser | Workloads の SDLC のすべて |
 | AWS_Security_ReadOnly | ReadOnly | すべてのアカウント |
 | AWS_Platform_Admin | Admin | Infrastructure と Security のアカウント |
-| AWS_Management_OrgAdmin | OrgAdmin | 管理アカウントだけ |
+| （グループではなく個人） | OrgAdmin | 管理アカウントだけ |
 
-許可セットの分け方は第 6 章で決めました。管理アカウントに入るグループは、ほかのグループと分け、メンバーを最小限にします。一人で管理している場合でも、日常の作業には AWS_Platform_Admin のような管理アカウント以外のグループを使い、管理アカウントに入るのは組織の設定を変えるときだけにします。
+許可セットの分け方は第 6 章で決めました。管理アカウントの OrgAdmin は、第 6 章のとおりグループではなく個人に割り当て、割り当てる人を最小限にします。一人で管理している場合でも、日常の作業には AWS_Platform_Admin のグループを使い、管理アカウントに入るのは組織の設定を変えるときだけにします。
 
 ## 許可セットと割り当てを Terraform で管理する
 
@@ -194,10 +195,10 @@ IdP も使えない場合について、Well-Architected フレームワーク�
 
 この本では、IdP と Identity Center のどちらが止まっても使えるように、専用のアカウントに IAM ユーザーを置く方式を取ります。
 
-- Security OU に、緊急用のアクセスだけに使うアカウント（break-glass）を作る（第 9 章）
+- Security OU に、緊急用のアクセスだけに使うアカウント（break-glass）を作る（第 9 章）。作り方はほかのアカウントと同じく Account Factory を使う。作成先に Security OU を選べない場合は、登録済みの別の OU に作ってから移し、Control Tower のコンソールでアカウントを更新する（第 14 章）
 - break-glass のアカウントに、緊急用の IAM ユーザーを作る。持つ人は第 8 章で決めた人（例：自分と上司）で、1 人に 1 ユーザー
 - 各ユーザーに、強いパスワードと MFA（セキュリティキー）を設定する。アクセスキーは作らない
-- 各メンバーアカウントに、break-glass のアカウントから引き受けられるロールを置く。読み取り用と作業用の 2 つ。StackSets で配る（第 11 章）
+- 各メンバーアカウントに、break-glass のアカウントから引き受けられるロールを置く。読み取り用と作業用の 2 つ。StackSets で配る（第 11 章）。配る先の OU には、Workloads と Infrastructure だけでなく、Security と Sandbox も含める
 - 管理アカウントにも同じロールを置く。StackSets では配られないため、別に作る
 
 ```mermaid
@@ -234,7 +235,9 @@ resource "aws_cloudwatch_event_rule" "break_glass_sign_in" {
 
 注意が必要なのは、ログインの記録が残るリージョンです。IAM ユーザーのログインは、使ったサインインのエンドポイントによって、us-east-1、us-east-2、eu-north-1、ap-southeast-2、またはリージョンのエンドポイントのリージョンに記録されます。ルートユーザーのログインは、us-east-1、us-east-2、us-west-2 のいずれかに記録されます（[コンソールのサインインのイベント](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-aws-console-sign-in-events.html)、2026 年 12 月時点）。そのため、このルールは記録されうるすべてのリージョンに作ります。第 15 章で使わないリージョンを禁止するときは、このルールが動くように、break-glass のアカウントを例外にします。
 
-あわせて、break-glass のアカウントのロールが各アカウントで使われたこと（`AssumeRole`）も、第 13 章の通知の経路で検知します。
+break-glass のユーザーが各アカウントのロールを引き受けた操作（`AssumeRole`）は、break-glass のアカウントの CloudTrail にも記録されます。上のルールと同じ場所に、`eventName` が `AssumeRole` で、`userIdentity.type` が `IAMUser` のイベントを拾うルールを足し、同じ SNS のトピックに送ります。
+
+管理アカウントのルートユーザーのログインも、同じ形のルール（`userIdentity.type` が `Root`）を管理アカウントに置いて通知します。メンバーアカウントのルートユーザーは、後述のルートアクセスの一元管理で認証情報を消すので、ログインできなくなります。
 
 ### 定期的に試す
 

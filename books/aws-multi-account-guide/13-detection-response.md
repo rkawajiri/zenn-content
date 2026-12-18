@@ -47,7 +47,7 @@ flowchart LR
 
 Security Hub CSPM の組織での設定には、以前は「中央設定」という方法が使われていました。2026 年 12 月時点では中央設定は旧来の機能という扱いになり、組織のポリシーを使う方法が勧められています（[ポリシーによる組織の管理](https://docs.aws.amazon.com/securityhub/latest/userguide/accounts-orgs-policies.html)、2026 年 12 月時点）。2 つの方法は同時には使えません。これから設定する場合は、組織のポリシーを使います。
 
-GuardDuty はリージョンごとのサービスで、委任管理者もリージョンごとに設定します。使うリージョンのすべてで、同じ設定を繰り返します（[GuardDuty の設定](https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_settingup.html)、2026 年 12 月時点）。使わないリージョンは、第 15 章でリージョンごと使えないようにします。
+GuardDuty はリージョンごとのサービスで、委任管理者もリージョンごとに設定します。第 2 章では全リージョンで有効にしましたが、組織に移った後は、使うリージョンのすべてで同じ設定を繰り返します。使わないリージョンを第 15 章で禁止するまでは、全リージョンで有効にしたままにします（[GuardDuty の設定](https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_settingup.html)、2026 年 12 月時点）。使わないリージョンは、第 15 章でリージョンごと使えないようにします。
 
 ### Terraform での例
 

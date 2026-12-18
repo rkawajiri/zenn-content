@@ -80,8 +80,9 @@ Control Tower のランディングゾーンには、AWS から新しいバー�
 1. 持ち主の同意を取る。持ち主がいない場合は、上司の承認を取る
 2. データを確かめる。残す必要のあるデータは、別のアカウントに移すか保存する
 3. 外部との連携（ほかのアカウントからのロール、共有、外部の SaaS）を確かめ、解除する
-4. アカウントを Suspended OU に移す。すべての操作を拒否する SCP がかかり、使われていれば誰かが気付く
-5. 一定期間（例えば 30 日）置き、問題がなければ閉鎖する
+4. Control Tower のコンソールで、アカウントの管理を外す（Unmanage）。アカウントは Root の直下に移り、Control Tower が入れた設定とコントロールが外れる（[アカウントの管理の解除](https://docs.aws.amazon.com/controltower/latest/userguide/unmanage-account.html)、2026 年 12 月時点）
+5. Organizations でアカウントを Suspended OU に移す。すべての操作を拒否する SCP がかかり、使われていれば誰かが気付く
+6. 一定期間（例えば 30 日）置き、問題がなければ閉鎖する
 
 閉鎖したアカウントは、閉鎖から 90 日以内なら再開できます。90 日を過ぎると完全に閉鎖され、再開できなくなります。30 日間に閉鎖できるアカウントの数には上限があるため、まとめて閉じる場合は計画的に進めます（[アカウントの閉鎖](https://docs.aws.amazon.com/accounts/latest/reference/manage-acct-closing.html)、2026 年 12 月時点）。
 
