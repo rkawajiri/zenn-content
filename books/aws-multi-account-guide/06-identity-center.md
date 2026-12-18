@@ -132,9 +132,9 @@ AWS は、ID ソースの変更、SCIM のトークンの管理、セッショ�
 Identity Center を使うと、CLI でも長期のアクセスキーが不要になります。`aws configure sso` を実行して質問に答えると、`~/.aws/config` に次のような設定が作られます（[AWS CLI の設定](https://docs.aws.amazon.com/cli/latest/userguide/sso-configure-profile-token.html)、2026 年 12 月時点）。
 
 ```ini
-[profile sysa-dev]
+[profile attendance-dev]
 sso_session = mycompany
-sso_account_id = 666666666666
+sso_account_id = 888888888888
 sso_role_name = PowerUser
 
 [sso-session mycompany]
@@ -147,7 +147,7 @@ sso_registration_scopes = sso:account:access
 
 ```bash
 aws sso login --sso-session mycompany
-aws s3 ls --profile sysa-dev
+aws s3 ls --profile attendance-dev
 ```
 
 `sso-session` の部分は全員で共通にできるので、アクセスポータルの URL とリージョンを社内の手順書に書いておき、開発者には `aws configure sso` を実行してもらうのが簡単です。アクセスキーをすでに使っている人を移す手順は第 15 章で扱います。
