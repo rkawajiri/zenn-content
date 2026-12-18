@@ -113,10 +113,17 @@ state のバケットには、バージョニングを有効にし、パブリ�
 
 サービスマネージドの StackSets は、管理アカウントには配られません。管理アカウントの Terraform 用ロールは、前の節のとおり別に作ります。
 
-StackSets 自体も Terraform で書けます。StackSets の委任管理者（第 10 章で shared-services に登録）から操作する場合は、`call_as = "DELEGATED_ADMIN"` を指定します。
+StackSets 自体も Terraform で書けます。StackSets の委任管理者（第 10 章で shared-services に登録）から操作する場合は、`call_as = "DELEGATED_ADMIN"` を指定します。このコードは、管理アカウントのロールを引き受ける前の節の provider ではなく、shared-services の認証情報のままで動く provider で実行します。下の例では、その provider に `shared_services` という別名（alias）を付けています。
 
 ```hcl
+# shared-services の認証情報のままで動く provider
+provider "aws" {
+  alias  = "shared_services"
+  region = "ap-northeast-1"
+}
+
 resource "aws_cloudformation_stack_set" "baseline" {
+  provider         = aws.shared_services
   name             = "account-baseline"
   permission_model = "SERVICE_MANAGED"
   call_as          = "DELEGATED_ADMIN"
@@ -134,6 +141,7 @@ resource "aws_cloudformation_stack_set" "baseline" {
 }
 
 resource "aws_cloudformation_stack_set_instance" "baseline" {
+  provider                  = aws.shared_services
   stack_set_name            = aws_cloudformation_stack_set.baseline.name
   call_as                   = "DELEGATED_ADMIN"
   stack_set_instance_region = "ap-northeast-1"
@@ -222,7 +230,7 @@ GitHub Actions から AWS に入るときは、長期のアクセスキーを使
       "Condition": {
         "StringEquals": {
           "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
-          "token.actions.githubusercontent.com:sub": "repo:example-org/aws-organization:ref:refs/heads/main"
+          "token.actions.githubusercontent.com:sub": "repo:example-org@123456/aws-organization@456789:ref:refs/heads/main"
         }
       }
     }
@@ -230,7 +238,7 @@ GitHub Actions から AWS に入るときは、長期のアクセスキーを使
 }
 ```
 
-`sub` の条件は必ず付けます。付けないと、GitHub 上のほかのリポジトリからもロールを引き受けられてしまいます。2026 年 7 月 15 日以降に作られたリポジトリ（または設定で切り替えたリポジトリ）では、`sub` の値にオーナーとリポジトリの ID が入る形式になっています（例：`repo:example-org@123456/aws-organization@456789:ref:refs/heads/main`）。実際の値は、[GitHub の OIDC のリファレンス](https://docs.github.com/en/actions/reference/security/oidc)（2026 年 12 月時点）で自分のリポジトリの形式を確かめてから書きます。
+`sub` の条件は必ず付けます。付けないと、GitHub 上のほかのリポジトリからもロールを引き受けられてしまいます。上の例は、2026 年 7 月 15 日以降に作られたリポジトリ（または設定で切り替えたリポジトリ）の形式で、`sub` の値にオーナーとリポジトリの ID が入ります。それより前に作られたリポジトリでは、ID を含まない形式（`repo:example-org/aws-organization:ref:refs/heads/main`）のままのことがあります。実際の値は、[GitHub の OIDC のリファレンス](https://docs.github.com/en/actions/reference/security/oidc)（2026 年 12 月時点）で自分のリポジトリの形式を確かめてから書きます。
 
 plan 用と apply 用でロールを分け、plan 用のロールは読み取りだけにすると、PR のブランチから変更が適用される事故を防げます。apply 用のロールは、`main` ブランチからだけ引き受けられるようにします。
 
