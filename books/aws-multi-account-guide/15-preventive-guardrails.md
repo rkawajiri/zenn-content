@@ -57,9 +57,10 @@ IAM ユーザーの禁止を Root ではなく Workloads に付けるのは、Se
 
 どちらでも、ホームリージョンは拒否できません。IAM や Organizations のような、リージョンに関係しないグローバルなサービスは対象外になります。この本では、OU 単位のリージョン拒否を使い、OU ごとに許可するリージョンを決めます。ランディングゾーン全体のリージョン拒否はすべての OU に同じ設定がかかるため、次の break-glass の例外を作れないからです。CustomerFacing のように範囲を狭めたい OU は、許可するリージョンをさらに絞ります。
 
-リージョンを制限するときは、次の 2 つの例外を確かめます。
+リージョンを制限するときは、次の例外を確かめます。
 
 - 生成 AI のクロスリージョン推論を使う場合、推論が実際に動くリージョンも許可する必要がある（第 20 章）
+- CloudFront を使う OU では、証明書を作る us-east-1 も許可する（第 8 章）
 - break-glass のアカウントでは、コンソールのログインが記録されるリージョン（us-east-1、us-east-2、us-west-2、eu-north-1、ap-southeast-2 など）に、通知のルールを置く必要がある（第 12 章）。break-glass のアカウントがある Security OU では、これらのリージョンも許可する
 
 Control Tower を使わない場合は、自分で SCP を書きます。対象外にするグローバルなサービスの一覧は、AWS のサンプル（[SCP の例](https://github.com/aws-samples/service-control-policy-examples)、2026 年 12 月時点）を元にしますが、サンプル自身も最新とは限らないとしています。新しいサービスを使い始めるたびに、拒否されないかを確かめます。
@@ -111,7 +112,7 @@ SCP は、第 5 章で説明したとおり、禁止したい操作を `Deny` �
         "ArnNotLike": {
           "aws:PrincipalArn": [
             "arn:aws:iam::*:role/AWSControlTowerExecution",
-            "arn:aws:iam::*:role/terraform-security"
+            "arn:aws:iam::*:role/terraform-execution"
           ]
         }
       }
@@ -120,7 +121,7 @@ SCP は、第 5 章で説明したとおり、禁止したい操作を `Deny` �
 }
 ```
 
-`terraform-security` は、第 13 章の Terraform が Security Tooling などで検出のサービスの設定を変えるときに使うロールの例です。名前は自社の実行ロールに合わせます。`guardduty:UpdateDetector` は検出を止める操作にも使われますが、保護プランの設定の変更にも使われます。設定を変えるときは、例外のロールから行います。
+`terraform-execution` は、第 11 章で各アカウントに配った Terraform の実行ロールです。第 13 章の Terraform は、このロールで検出のサービスの設定を変えます。`guardduty:UpdateDetector` は検出を止める操作にも使われますが、保護プランの設定の変更にも使われます。設定を変えるときは、例外のロールから行います。
 
 ### IAM ユーザーとアクセスキーの作成の禁止
 
@@ -201,7 +202,7 @@ Control Tower に登録した OU に付ける場合も、Control Tower が付け
 
 SCP は、組織の中の人やロールが何をできるかを制限します。組織の外の人が、組織のリソース（S3 のバケットなど）にアクセスすることは、SCP では防げません。これを防ぐのが RCP です（第 5 章）。
 
-RCP は、S3、STS、KMS、SQS、Secrets Manager など、100 前後のサービスに対応しています。対応しているサービスは増え続けているため、[RCP の説明](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_rcps.html)で確かめます。RCP は、サービスリンクロールの呼び出しと、管理アカウントのリソースには効きません。
+RCP は、S3、STS、KMS、SQS、Secrets Manager など、約 90 のサービスに対応しています。対応しているサービスは増え続けているため、[RCP の説明](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_rcps.html)で確かめます。RCP は、サービスリンクロールの呼び出しと、管理アカウントのリソースには効きません。
 
 AWS は、組織のデータを守る考え方をデータペリメーターと呼び、3 つの条件で説明しています。
 
@@ -258,7 +259,7 @@ AWS は、組織のデータを守る考え方をデータペリメーターと�
 
 この本では、まず AMI とスナップショットの公開のブロックを Root に付けます。どちらも、公開してしまう事故が実際に多く、正当な理由で公開することはほとんどないためです。VPC のパブリックアクセスのブロックは、インターネットに公開するサービスがある OU には付けられないので、Sandbox や社内向けの OU から検討します。
 
-S3 の公開は、第 2 章のアカウント単位のパブリックアクセスのブロックで防ぎます。新しいアカウントにも、第 11 章の StackSets の共通の設定でこのブロックを入れておきます。さらに、Workloads の SCP で `s3:PutAccountPublicAccessBlock` を禁止すると、アカウントの中からブロックを外せなくなります。
+S3 の公開は、第 2 章のアカウント単位のパブリックアクセスのブロックで防ぎます。新しいアカウントにも、第 11 章の StackSets の共通の設定でこのブロックを入れておきます。さらに、Workloads の SCP で `s3:PutAccountPublicAccessBlock` を禁止すると、アカウントの中からブロックを外せなくなります。このとき、StackSets がブロックを入れるときに使うロール（`stacksets-exec-` で始まる名前）を条件で除外しておかないと、新しいアカウントにブロックを入れられません。
 
 ## 権限境界
 

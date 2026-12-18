@@ -107,7 +107,7 @@ state のバケットには、バージョニングを有効にし、パブリ�
 
 この本で配るのは、次のようなものです。
 
-- Terraform の実行ロール（shared-services から引き受けられるもの）
+- Terraform の実行ロール（shared-services から引き受けられるもの。この本では `terraform-execution` という名前にする）
 - break-glass のアカウントから引き受けられるロール（第 12 章）
 - S3 のアカウント単位のパブリックアクセスのブロック（第 2 章、第 15 章）
 

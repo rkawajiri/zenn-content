@@ -40,7 +40,7 @@ Entra ID の場合、手順は次のとおりです（[Microsoft のチュート
 5. Entra ID のアプリケーションの「プロビジョニング」の画面に、エンドポイントとトークンを入力し、接続をテストする
 6. 同期の範囲を「割り当てたユーザーとグループだけ」にし、AWS を使うグループをアプリケーションに割り当てる
 7. プロビジョニングを開始し、ログでユーザーとグループが同期されたことを確かめる
-8. Entra ID の条件付きアクセスで、このアプリケーションへのログインに MFA を必須にする
+8. Entra ID の条件付きアクセスで、このアプリケーションへのログインに MFA を必須にする。条件付きアクセスには Entra ID P1 のライセンスが必要です。ない場合は、無料の「セキュリティの既定値群」を有効にして、すべてのユーザーに MFA を求めます（[セキュリティの既定値群](https://learn.microsoft.com/en-us/entra/fundamentals/security-defaults)、2026 年 12 月時点）
 
 同期について、次の点に注意します。
 
@@ -54,7 +54,7 @@ Entra ID の場合、手順は次のとおりです（[Microsoft のチュート
 
 ### Identity Center のディレクトリから切り替える場合
 
-第 10 章で Identity Center のディレクトリにユーザーを作って始めた場合も、後から外部の IdP に切り替えられます。外部の IdP に切り替えた後は、Identity Center のコンソールでユーザーを直接作れなくなり、ユーザーは IdP の側で作ります。切り替えても、Identity Center にあるユーザー、グループ、メンバーシップ、割り当ては残ります（[ID ソースを変更するときの注意](https://docs.aws.amazon.com/singlesignon/latest/userguide/manage-your-identity-source-considerations.html)、2026 年 12 月時点）。
+第 10 章で Identity Center のディレクトリにユーザーを作って始めた場合も、後から外部の IdP に切り替えられます。外部の IdP から SCIM で自動同期するようにした後は、Identity Center のコンソールでユーザーを追加したり編集したりできなくなり、ユーザーは IdP の側で作ります（[自動プロビジョニング](https://docs.aws.amazon.com/singlesignon/latest/userguide/provision-automatically.html)、2026 年 12 月時点）。切り替えても、Identity Center にあるユーザー、グループ、メンバーシップ、割り当ては残ります（[ID ソースを変更するときの注意](https://docs.aws.amazon.com/singlesignon/latest/userguide/manage-your-identity-source-considerations.html)、2026 年 12 月時点）。
 
 ただし、切り替えた後の割り当てが効くのは、IdP から届くユーザー名が、Identity Center にあるユーザー名と一致する場合だけです。切り替えの前に、両方のユーザー名の形式（メールアドレスかどうかなど）をそろえておきます。切り替えた時点でログインしているセッションは、自動では切れず、セッションの長さの上限まで続きます。
 
@@ -235,7 +235,20 @@ resource "aws_cloudwatch_event_rule" "break_glass_sign_in" {
 
 注意が必要なのは、ログインの記録が残るリージョンです。IAM ユーザーのログインは、使ったサインインのエンドポイントによって、us-east-1、us-east-2、eu-north-1、ap-southeast-2、またはリージョンのエンドポイントのリージョンに記録されます。ルートユーザーのログインは、us-east-1、us-east-2、us-west-2 のいずれかに記録されます（[コンソールのサインインのイベント](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-aws-console-sign-in-events.html)、2026 年 12 月時点）。そのため、このルールは記録されうるすべてのリージョンに作ります。第 15 章で使わないリージョンを禁止するときは、このルールが動くように、break-glass のアカウントを例外にします。
 
-break-glass のユーザーが各アカウントのロールを引き受けた操作（`AssumeRole`）は、break-glass のアカウントの CloudTrail にも記録されます。上のルールと同じ場所に、`eventName` が `AssumeRole` で、`userIdentity.type` が `IAMUser` のイベントを拾うルールを足し、同じ SNS のトピックに送ります。
+break-glass のユーザーが各アカウントのロールを引き受けた操作（`AssumeRole`）は、呼び出した側の break-glass のアカウントの CloudTrail にも記録されます（[CloudTrail での IAM と STS の記録](https://docs.aws.amazon.com/IAM/latest/UserGuide/cloudtrail-integration.html)、2026 年 12 月時点）。ログインとは別のイベントなので、break-glass のアカウントに、次のパターンのルールを足して同じ SNS のトピックに送ります。
+
+```json
+{
+  "source": ["aws.sts"],
+  "detail-type": ["AWS API Call via CloudTrail"],
+  "detail": {
+    "eventName": ["AssumeRole"],
+    "userIdentity": { "type": ["IAMUser"] }
+  }
+}
+```
+
+コンソールでロールを切り替えた場合に、このルールで拾えるかは、後述の定期的な試験で実際に通知が届くことを確かめます。
 
 管理アカウントのルートユーザーのログインも、同じ形のルール（`userIdentity.type` が `Root`）を管理アカウントに置いて通知します。メンバーアカウントのルートユーザーは、後述のルートアクセスの一元管理で認証情報を消すので、ログインできなくなります。
 

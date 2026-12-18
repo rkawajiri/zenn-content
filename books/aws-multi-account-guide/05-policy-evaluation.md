@@ -112,7 +112,7 @@ SCP の書き方は、IAM のポリシーとほぼ同じです。2026 年 12 月
 }
 ```
 
-管理者用のロールだけを例外にしたい場合は、`Condition` を使います。次の例は、Identity Center の Admin の許可セットで入った人（IAM では `AWSReservedSSO_Admin_` で始まる名前のロールになる）以外が、IAM ユーザーを作ることを禁止します。
+管理者用のロールだけを例外にしたい場合は、`Condition` を使います。次の例は、Identity Center の Admin の許可セットで入った人（IAM では `AWSReservedSSO_Admin_` で始まる名前のロールになる）以外が、IAM ユーザーを作ることを禁止します。ロールの名前の前には `aws-reserved/sso.amazonaws.com/` と、リージョンを含むパスが付くので、パスの部分もワイルドカードで書きます（[許可セットのロールの名前](https://docs.aws.amazon.com/singlesignon/latest/userguide/referencingpermissionsets.html)、2026 年 12 月時点）。
 
 ```json
 {

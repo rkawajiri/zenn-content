@@ -27,7 +27,7 @@ title: "外部からのアクセス管理"
 | IdP のゲスト | 会社の IdP にゲストとして招待し、SCIM で Identity Center に同期する（Entra ID なら、外部のユーザーを招待する B2B の機能のゲスト） | IdP の管理者と相談でき、ゲストの運用が社内で決まっている |
 | IdP のアカウント | 社員と同じように、IdP にベンダーの担当者用のアカウントを作る | ゲストを使えない場合 |
 
-外部の IdP を ID ソースにしていると、Identity Center のコンソールで直接ユーザーを作ることはできません（第 12 章）。そのため、ベンダーの担当者も IdP の側に用意する必要があります。
+外部の IdP から SCIM で同期していると、Identity Center のコンソールで直接ユーザーを作ることはできません（第 12 章）。そのため、ベンダーの担当者も IdP の側に用意する必要があります。
 
 Entra ID の B2B のゲストを同期すると、メールアドレスが `#EXT#` を含む形で届き、Identity Center はその形を想定していません。AWS のドキュメントでは、SAML の Name ID を、社員は UPN、ゲストはメールアドレスにする設定が紹介されています（[Entra ID との接続](https://docs.aws.amazon.com/singlesignon/latest/userguide/idp-microsoft-entra.html)の「Troubleshooting」、2026 年 12 月時点）。
 
