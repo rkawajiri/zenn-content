@@ -2,118 +2,261 @@
 title: "設定をコードで管理する準備（IaC）"
 ---
 
-:::message
-この章はアウトライン（執筆前の構成案）です。
-:::
+この章では、組織の設定（OU、SCP、許可セットと割り当てなど）をコードで管理するための準備をします。IaC のツールの選び方、Terraform の最低限の使い方、state と実行ロールを置く場所、新しいアカウントに最初から入れておくもの、Control Tower との境界、コンソールで作ったものの取り込み、変更の流れを扱います。
 
-**読者ができるようになること**
+一人で組織を管理していると、「この SCP はいつ、なぜ付けたのか」を自分でも思い出せなくなります。コンソールでの変更は記録が残りにくく、担当者が替わったときに再現もできません。設定をコードにしておけば、変更の理由は PR に残り、同じ構成を作り直すこともできます。ただし、最初からすべてをコードで作る必要はありません。本書では、まずコンソールで作り、落ち着いてからコードに取り込む順番を勧めます。
 
-- 組織の設定（OU、SCP、許可セットなど）を管理する IaC のツールを選べる。
-- Terraform の state と実行ロールを置くアカウントを作り、管理アカウントの権限を安全に使える。
-- コンソールで作ったものを、後から Terraform に取り込める。
-- Control Tower が管理するものと Terraform で管理するものの境界を決められる。
-
-**書き方の方針**
-
-- Terraform を書いたことがない読者も想定する。この章で最低限の使い方（plan と apply、state、モジュール）に触れる。
-- 「最初から全部コードで」ではなく、「コンソールで作ったものを段階的に取り込む」道を示す。
-
-（冒頭の段落）一人で管理するからこそ、設定を記録して再現できるようにする
+Terraform を書いたことがない読者も想定しています。この章のコードは、組織の設定に必要な部分だけを抜き出したものです。
 
 ## IaC のツールの選び方
 
-- 表：Terraform、CloudFormation（StackSets）、CDK、OpenTofu の比較（組織の設定を扱えるか、IdP や GitHub も同じツールで扱えるか、学習コスト、state の管理）
-- 本書の方針：Terraform をメインにし、StackSets を補助に使う
-- 開発チームが CDK を使っている場合の分担（アプリは CDK、組織の土台は Terraform）
+| ツール | 組織の設定（OU、SCP、Identity Center） | IdP や GitHub も同じツールで扱えるか | state の管理 | 向いている使い方 |
+|---|---|---|---|---|
+| Terraform | 扱える | 扱える（各サービスのプロバイダがある） | 自分で置き場所を用意する | 組織の設定の全体 |
+| OpenTofu | Terraform とほぼ同じ | 扱える | 自分で置き場所を用意する | Terraform のライセンスを避けたい場合 |
+| CloudFormation（StackSets） | 一部は扱える | 扱えない | AWS が管理する | 新しいアカウントへの共通設定の配布 |
+| CDK | CloudFormation と同じ | 扱えない | AWS が管理する（CloudFormation） | アプリケーションの構成 |
+
+本書では、組織の設定は Terraform で管理し、新しいアカウントに最初から入れておく設定だけを StackSets で配ります。Terraform を選ぶ理由は、IdP のグループ（第 12 章）や GitHub の設定も同じツールで扱えることと、組織の設定に関する資料が多いことです。
+
+Terraform は 1.6.0 以降、BSL 1.1 というライセンスになっています。社内で使う分には問題になりにくいライセンスですが、気になる場合は、Linux Foundation の配下にある OpenTofu を使えます。本書のコードは、OpenTofu でもほぼそのまま動く範囲で書きます。
+
+開発チームがアプリケーションを CDK で作っている場合は、無理に揃える必要はありません。アプリケーションは CDK、組織の土台は Terraform と、範囲で分けます。
 
 ## Terraform の最低限の使い方
 
-- plan と apply、state、プロバイダ、モジュール
-- バージョンの固定（本書で使うバージョンを明記）
+Terraform は、作りたいリソースをコードで書き、今の状態との差分を計算して、その差分だけを適用するツールです。最低限、次の 4 つを知っていれば、この本のコードは読めます。
+
+| 用語 | 中身 |
+|---|---|
+| プロバイダ | AWS や GitHub など、操作する対象ごとのプラグイン |
+| plan | コードと今の状態の差分を表示する。何も変更しない |
+| apply | plan の差分を実際に適用する |
+| state | Terraform が管理しているリソースの記録。これをもとに差分を計算する |
+
+本書のコードは、2026 年 12 月時点の最新の安定版である Terraform 1.17.3 と、AWS プロバイダ 6.75.0 で書いています。バージョンはコードの中で固定します。
+
+```hcl
+terraform {
+  required_version = "1.17.3"
+
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "6.75.0"
+    }
+  }
+}
+```
 
 ## state と実行ロールを置くアカウント
 
-- iac-platform アカウント（Infrastructure の Prod）に state の S3 バケット
-- 管理アカウントのロールを引き受けて組織の設定を変更する構成
-- 図：実行する人／CI → iac-platform → 管理アカウントのロール
+state には、管理しているリソースの ID や設定がすべて入ります。管理アカウントに置くと、管理アカウントに入る人と回数が増えるため、本書では第 10 章で作った shared-services のアカウントに置きます。
+
+組織の設定を変更する操作（OU や SCP の作成など）は、管理アカウントか、委任管理者のアカウントでしかできません。そこで、管理アカウントに Terraform 専用のロールを作り、shared-services から、そのロールを引き受けて操作します。
+
+```mermaid
+flowchart LR
+  P["自分（Identity Center）"] --> S["shared-services の実行ロール"]
+  G["GitHub Actions（OIDC）"] --> S
+  S --> B["state の S3 バケット（shared-services）"]
+  S --> M["管理アカウントの Terraform 用ロール"]
+  S --> D["委任管理者のアカウントのロール"]
+```
+
+state のバケットは、S3 のバックエンドで指定します。state のロックは、S3 だけでできるようになりました（`use_lockfile`）。以前のように DynamoDB のテーブルを用意する必要はなく、DynamoDB を使ったロックは非推奨になっています（[S3 バックエンド](https://developer.hashicorp.com/terraform/language/backend/s3)、2026 年 12 月時点）。
+
+```hcl
+terraform {
+  backend "s3" {
+    bucket       = "example-tfstate-222222222222"
+    key          = "organization/terraform.tfstate"
+    region       = "ap-northeast-1"
+    encrypt      = true
+    use_lockfile = true
+  }
+}
+
+# 組織の設定は、管理アカウントの Terraform 用ロールを引き受けて行う
+provider "aws" {
+  region = "ap-northeast-1"
+
+  assume_role {
+    role_arn = "arn:aws:iam::111111111111:role/terraform-organization"
+  }
+}
+```
+
+state のバケットには、バージョニングを有効にし、パブリックアクセスをブロックします。state には機密に近い情報が入るため、バケットに入れる人を、Terraform を実行する人とロールに絞ります。
+
+管理アカウントの Terraform 用ロールと、state のバケットそのものは、Terraform を動かす前に必要です。この 2 つだけは、最初にコンソールか CloudFormation で作ります。後から Terraform に取り込むこともできます。
 
 ## 新しいアカウントに最初から入れておくもの（StackSets）
 
-- Terraform の実行ロール、GitHub Actions の OIDC ロールなどのベースライン
-- サービスマネージドの StackSets で、OU に追加されたアカウントへ自動で配る（アカウントの追加・削除・OU 間の移動で動く）
-- これで state の「鶏と卵」問題を避ける
+新しいアカウントには、Terraform の実行ロールのように、最初から入っていてほしいものがあります。これを Terraform で入れようとすると、「Terraform で操作するためのロールを、Terraform で作る」という順番の問題が起きます。
+
+本書では、こうした共通の設定を CloudFormation の StackSets で配ります。サービスマネージドのアクセス許可で StackSets を作り、自動デプロイを有効にすると、対象の OU にアカウントが追加されたときに自動で配られます（[自動デプロイ](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/stacksets-orgs-manage-auto-deployment.html)、2026 年 12 月時点）。
+
+| アカウントの動き | 自動デプロイの動作 |
+|---|---|
+| 対象の OU に追加された | スタックを作る |
+| 対象の OU から外れた | スタックを削除するか残すかを、StackSets の設定で選ぶ |
+| 対象の OU の間で移動した | 元の StackSets のスタックを削除し、移動先の StackSets のスタックを作る |
+
+自動デプロイの設定は StackSets ごとに 1 つで、OU やアカウントごとには変えられません。また、AWS は自動デプロイを使うときに、マネージド実行（同時に動く操作の調整）を有効にすることを勧めています。
+
+本書で配るのは、次のようなものです。
+
+- Terraform の実行ロール（shared-services から引き受けられるもの）
+- 緊急用のアクセスのアカウントから引き受けられるロール（第 12 章）
+
+サービスマネージドの StackSets は、管理アカウントには配られません。管理アカウントの Terraform 用ロールは、前の節のとおり別に作ります。
+
+StackSets 自体も Terraform で書けます。StackSets の委任管理者（第 10 章で shared-services に登録）から操作する場合は、`call_as = "DELEGATED_ADMIN"` を指定します。
+
+```hcl
+resource "aws_cloudformation_stack_set" "baseline" {
+  name             = "account-baseline"
+  permission_model = "SERVICE_MANAGED"
+  call_as          = "DELEGATED_ADMIN"
+  capabilities     = ["CAPABILITY_NAMED_IAM"]
+  template_body    = file("${path.module}/templates/account-baseline.yaml")
+
+  auto_deployment {
+    enabled                          = true
+    retain_stacks_on_account_removal = false
+  }
+
+  managed_execution {
+    active = true
+  }
+}
+
+resource "aws_cloudformation_stack_set_instance" "baseline" {
+  stack_set_name            = aws_cloudformation_stack_set.baseline.name
+  call_as                   = "DELEGATED_ADMIN"
+  stack_set_instance_region = "ap-northeast-1"
+
+  deployment_targets {
+    organizational_unit_ids = [
+      "ou-xxxx-workloads",
+      "ou-xxxx-infrastructure",
+    ]
+  }
+}
+```
+
+IAM のロールのようにリージョンに関係しないものは、1 つのリージョンにだけ配ります。複数のリージョンに配ると、同じ名前のロールを作ろうとして失敗します。
 
 ## Control Tower との境界
 
-- Control Tower が作ったものは触らない
-- OU 間のアカウントの移動は Control Tower 経由
-- 表：リソースごとに、Control Tower と Terraform のどちらで管理するか
+Control Tower が作ったものを Terraform で変更すると、ドリフトの原因になります。Control Tower のドキュメントには、次のような注意があります（[Organizations を使うときの注意](https://docs.aws.amazon.com/controltower/latest/userguide/orgs-guidance.html)、2026 年 12 月時点）。
+
+- 登録した OU に Control Tower が付けた SCP を、変更したり外したりしない。自分の SCP は別に作って付ける
+- Organizations でアカウントを作ったり、招待したり、移動したりしても、そのアカウントは Control Tower に登録されない
+- `FullAWSAccess` の SCP は付けたままにし、ほかの SCP とまとめない
+
+本書では、次のように分担します。
+
+| もの | 管理する方法 |
+|---|---|
+| ランディングゾーン、Control Tower のコントロール | Control Tower（コントロールは Terraform の `aws_controltower_control` でもよい。第 7 章） |
+| Control Tower が付けた SCP、作ったロールやスタック | 触らない |
+| OU の作成と登録 | Control Tower のコンソール。作った後の OU を Terraform で参照するのはよい |
+| アカウントの作成と OU 間の移動 | Account Factory（第 17 章） |
+| 自分で作る SCP、RCP、その他の組織のポリシー | Terraform |
+| 許可セットと割り当て | Terraform（第 12 章） |
+| 新しいアカウントに入れる共通の設定 | StackSets（Terraform で定義する） |
 
 ## コンソールで作ったものを Terraform に取り込む
 
-- `import` ブロックによる取り込み、取り込む順番（OU → SCP → 許可セット）
-- 取り込みの前後で差分がないことの確認
+コンソールで作った OU や SCP、許可セットは、`import` ブロックで Terraform の管理下に入れられます（[import](https://developer.hashicorp.com/terraform/language/import)、2026 年 12 月時点）。
+
+```hcl
+import {
+  to = aws_organizations_organizational_unit.workloads
+  id = "ou-xxxx-workloads"
+}
+
+resource "aws_organizations_organizational_unit" "workloads" {
+  name      = "Workloads"
+  parent_id = "r-xxxx"
+}
+```
+
+対応するコードを手で書くのが手間なら、`terraform plan -generate-config-out=generated.tf` で、取り込む対象の設定をコードとして書き出せます。この機能は実験的な扱いになっているため、書き出されたコードは読んで整えてから使います。
+
+取り込みは、依存の少ないものから順に行います。
+
+1. OU
+2. SCP などの組織のポリシーと、その付け先
+3. 許可セットと、そのポリシー
+4. 割り当て
+
+取り込んだ後に `terraform plan` を実行し、差分が出ないことを確かめます。差分が出る場合は、コードを実際の設定に合わせてから次に進みます。取り込みの段階では、実際の設定を変えないようにします。
 
 ## 変更の流れ
 
-- GitHub の PR で plan の結果を確認し、マージ後に apply する
-- GitHub Actions から OIDC で AWS に入る（長期の鍵を置かない）
-- ドリフトの検知（定期的な plan）
+取り込みが終わったら、以降の変更はコードと PR を通して行います。
+
+1. ブランチでコードを変更し、PR を作る
+2. GitHub Actions が `terraform plan` を実行し、結果を PR に表示する
+3. plan の結果を読んで、意図した差分だけになっていることを確かめる
+4. マージした後に `terraform apply` を実行する
+
+一人で管理していると、PR を見る人が自分しかいないこともあります。それでも、plan の結果を読んでからマージするだけで、思わぬ削除や変更に気付けます。
+
+GitHub Actions から AWS に入るときは、長期のアクセスキーを使わず、OIDC で一時的な認証情報を受け取ります。IAM に GitHub の OIDC プロバイダ（`https://token.actions.githubusercontent.com`）を登録し、ロールの信頼ポリシーで、受け付けるリポジトリとブランチを絞ります（[GitHub の OIDC の設定](https://docs.github.com/en/actions/security-for-github-actions/security-hardening-your-deployments/configuring-openid-connect-in-amazon-web-services)、2026 年 12 月時点）。
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Principal": {
+        "Federated": "arn:aws:iam::222222222222:oidc-provider/token.actions.githubusercontent.com"
+      },
+      "Action": "sts:AssumeRoleWithWebIdentity",
+      "Condition": {
+        "StringEquals": {
+          "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
+          "token.actions.githubusercontent.com:sub": "repo:example-org/aws-organization:ref:refs/heads/main"
+        }
+      }
+    }
+  ]
+}
+```
+
+`sub` の条件は必ず付けます。付けないと、GitHub 上のほかのリポジトリからもロールを引き受けられてしまいます。2026 年 7 月 15 日以降に作られたリポジトリ（または設定で切り替えたリポジトリ）では、`sub` の値にオーナーとリポジトリの ID が入る形式になっています（例：`repo:example-org@123456/aws-organization@456789:ref:refs/heads/main`）。実際の値は、GitHub のドキュメントで自分のリポジトリの形式を確かめてから書きます。
+
+plan 用と apply 用でロールを分け、plan 用のロールは読み取りだけにすると、PR のブランチから変更が適用される事故を防げます。apply 用のロールは、`main` ブランチからだけ引き受けられるようにします。
+
+コンソールでの変更が紛れ込んでいないかは、定期的に `terraform plan` を実行して確かめます。週に 1 回、GitHub Actions で plan を実行し、差分があれば通知します。
 
 ## CI/CD のアカウントを分けるか
 
-- 最初は分けない。分けたくなったら Deployments OU（第 9 章）
+最初は、Terraform の実行環境を shared-services に置いたままで構いません。アプリケーションのデプロイのパイプラインが増えてきて、組織の設定と権限を分けたくなったら、第 9 章の Deployments OU を作り、パイプライン専用のアカウントを置きます。
 
 ## Control Tower を使わない場合（コラム）
 
+Control Tower を使わない場合は、第 10 章のコラムで挙げたもの（組織の証跡、Config の記録、各アカウントへのロール）も Terraform と StackSets で作ります。境界の表の「Control Tower」の行がなくなり、すべてを Terraform で管理できる代わりに、コントロールに当たるものを自分で書いて維持する必要があります。
+
 ## チェックリスト
 
-:::details 判断ポイントと結論
+### Terraform の実行環境
 
-- 組織の設定は Terraform で管理し、新しいアカウントのベースラインだけ StackSets で配る。
-- 最初はコンソールで作ってもよい。落ち着いたら Terraform に取り込み、以降の変更は PR 経由にする。
-- Control Tower が作ったものは Terraform で変更しない。
+- [ ] state のバケットを shared-services に作り、バージョニングとパブリックアクセスのブロックを有効にした
+- [ ] 管理アカウントに Terraform 用のロールを作った
+- [ ] Terraform と AWS プロバイダのバージョンを固定した
+- [ ] 新しいアカウントに配る共通の設定を、StackSets で自動デプロイにした
 
-:::
+### 変更の流れ
 
-:::details 図・コード・チェックリスト
+- [ ] コンソールで作った OU、SCP、許可セット、割り当てを取り込み、plan で差分がないことを確かめた
+- [ ] GitHub Actions から OIDC で AWS に入れるようにし、`sub` の条件でリポジトリとブランチを絞った
+- [ ] plan 用と apply 用のロールを分けた
+- [ ] 定期的な plan で、コンソールでの変更に気付けるようにした
 
-- 図：Terraform の実行の流れ（人／CI → iac-platform → 管理アカウント）
-- 表：IaC ツールの比較、Control Tower と Terraform の管理の分担
-- コード：state のバックエンド設定、管理アカウントのロールを引き受けるプロバイダ設定、`import` ブロックの例、StackSets のテンプレートの例、GitHub Actions のワークフローの例（全体は `examples/aws-multi-account-guide/`）
-- チェックリスト：Terraform の実行環境、変更の流れ
-
-:::
-
-:::details 参照する一次情報
-
-- Terraform のドキュメント：import ブロック、S3 バックエンド
-- AWS プロバイダのドキュメント：Organizations、SSO Admin、Control Tower のリソース
-- CloudFormation ユーザーガイド：StackSets のサービスマネージドのアクセス許可と自動デプロイ
-- Control Tower ユーザーガイド：リソースの作成と変更のガイダンス
-- AWS 規範ガイダンス：Terraform で Control Tower のコントロールを管理する
-- GitHub のドキュメント：OIDC による AWS への接続
-
-:::
-
-:::details 他の章との関係
-
-- 前提：第 10 章（ランディングゾーン）
-- この章の実行環境を使う章：第 12 章（許可セットと割り当て）、第 15 章（SCP）、第 17 章（アカウントの払い出し）、第 24 章（AI エージェント）
-
-:::
-
-:::details 確認済みの事実（確認日 2026-12-18）
-
-- Terraform 1.17.3（最新の安定版）、hashicorp/aws プロバイダ 6.75.0（2026-12-03）。本書はこの組み合わせに固定する https://releases.hashicorp.com/terraform/ https://github.com/hashicorp/terraform-provider-aws/releases
-- Terraform は BSL 1.1（1.6.0 以降）。OpenTofu は 1.13.0 で Linux Foundation の配下 https://github.com/hashicorp/terraform/blob/main/LICENSE https://opentofu.org/
-- S3 バックエンドは `use_lockfile` で S3 だけでロックできる。DynamoDB でのロックは非推奨 https://developer.hashicorp.com/terraform/language/backend/s3
-- StackSets の自動デプロイの仕様 https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/stacksets-orgs-manage-auto-deployment.html
-
-:::
-
-:::details 要再確認
-
-- Control Tower が管理する OU で StackSets の自動デプロイを使うときの注意
-
-:::
+次の第 12 章では、会社の ID 管理（IdP）と Identity Center をつなぎ、緊急用のアクセスを用意します。

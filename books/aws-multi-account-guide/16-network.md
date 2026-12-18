@@ -85,6 +85,7 @@ title: "ネットワーク基盤"
 
 :::details 他の章との関係
 
+- 第 10 章から：Firewall Manager の委任管理者は Security Tooling に登録済み
 - 前提：第 9 章（Infrastructure の OU と network アカウント）、第 15 章（ネットワークに関する SCP）
 - 外向けサービスのネットワークは第 19 章、外部からの接続は第 18 章
 

@@ -130,7 +130,7 @@ Identity Center を使うと、CLI でも長期のアクセスキーが不要に
 ```ini
 [profile sysa-dev]
 sso_session = mycompany
-sso_account_id = 111122223333
+sso_account_id = 666666666666
 sso_role_name = PowerUser
 
 [sso-session mycompany]
@@ -188,7 +188,7 @@ resource "aws_ssoadmin_account_assignment" "readers_prod" {
   permission_set_arn = aws_ssoadmin_permission_set.read_only.arn
   principal_id       = data.aws_identitystore_group.readers.group_id
   principal_type     = "GROUP"
-  target_id          = "111122223333"
+  target_id          = "666666666666"
   target_type        = "AWS_ACCOUNT"
 }
 ```
