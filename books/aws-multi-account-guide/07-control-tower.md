@@ -43,7 +43,7 @@ Control Tower 自体は無料です。ただし、Control Tower が有効にす�
 
 ランディングゾーンにはバージョンがあり、2026 年 12 月時点で最新の 4.0 では、次の点が変わりました（[ランディングゾーン 4.0 の主な変更点](https://docs.aws.amazon.com/controltower/latest/userguide/key-changes-lz-v4.html)）。
 
-- Config、CloudTrail、セキュリティ担当のロール、Identity Center、Backup との統合を、それぞれ有効にするか選べるようになった。統合の間には依存関係がある（例えば、Config の統合を外すと、セキュリティ担当のロール、Identity Center、Backup の統合も外す必要がある）。どれを選ぶかは第 10 章で決める
+- Config、CloudTrail、セキュリティ担当のロール、Identity Center、Backup との統合を、それぞれ有効にするか選べるようになった。統合の間には依存関係があり、どれを選ぶかは第 10 章で決める
 - Security OU の作成を強制しなくなった。統合で使うアカウントは、1 つの親 OU にまとめて置けばよい
 - 既存の OU に、コントロールを直接有効にできるようになった
 - ドリフト（後述）の通知が、SNS から EventBridge に変わった

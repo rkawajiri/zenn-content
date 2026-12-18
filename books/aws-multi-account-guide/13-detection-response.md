@@ -84,7 +84,7 @@ resource "aws_guardduty_organization_configuration" "this" {
 
 CloudTrail Lake という、CloudTrail のログを SQL で検索する専用の機能もありますが、2026 年 5 月 31 日以降は新しい利用者の受け付けを止めています（[CloudTrail Lake](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-lake.html)、2026 年 12 月時点）。これから始める場合は、Athena を使います。
 
-Athena で検索するアカウントは Security Tooling にし、Log Archive のバケットを読み取れる権限を与えます。検索用のテーブルの作り方は、[Athena のドキュメントの CloudTrail のログの検索](https://docs.aws.amazon.com/athena/latest/ug/cloudtrail-logs.html)を参照してください。
+Athena で検索するアカウントは Log Archive にします。ランディングゾーン 4.0 では、Control Tower が管理するログのバケットの変更を禁止する必須のコントロールがあるため、バケットのポリシーを変えて別のアカウントから読ませる形は取りません（[必須のコントロール](https://docs.aws.amazon.com/controltower/latest/userguide/mandatory-controls.html)、2026 年 12 月時点）。Log Archive に検索用のロールを作り、調査のときだけそのロールで入ります。検索用のテーブルの作り方は、[Athena のドキュメントの CloudTrail のログの検索](https://docs.aws.amazon.com/athena/latest/ug/cloudtrail-logs.html)を参照してください。
 
 ## 通知の経路
 

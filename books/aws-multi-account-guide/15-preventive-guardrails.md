@@ -61,7 +61,7 @@ IAM ユーザーの禁止を Root ではなく Workloads に付けるのは、Se
 
 - 生成 AI のクロスリージョン推論を使う場合、推論が実際に動くリージョンも許可する必要がある（第 20 章）
 - CloudFront を使う OU では、証明書を作る us-east-1 も許可する（第 8 章）
-- break-glass のアカウントでは、コンソールのログインが記録されるリージョン（us-east-1、us-east-2、us-west-2、eu-north-1、ap-southeast-2 など）に、通知のルールを置く必要がある（第 12 章）。break-glass のアカウントがある Security OU では、これらのリージョンも許可する
+- break-glass のアカウントでは、コンソールのログインが記録されるリージョン（第 12 章）に通知のルールを置く。break-glass のアカウントがある Security OU では、これらのリージョンも許可する
 
 Control Tower を使わない場合は、自分で SCP を書きます。対象外にするグローバルなサービスの一覧は、AWS のサンプル（[SCP の例](https://github.com/aws-samples/service-control-policy-examples)、2026 年 12 月時点）を元にしますが、サンプル自身も最新とは限らないとしています。新しいサービスを使い始めるたびに、拒否されないかを確かめます。
 
@@ -196,7 +196,7 @@ resource "aws_organizations_policy_attachment" "deny_iam_users_workloads" {
 }
 ```
 
-Control Tower に登録した OU に付ける場合も、Control Tower が付けた SCP には触らず、自分の SCP を別に作って付けます（第 11 章）。1 つの OU に付けられる SCP の数には上限があり（Control Tower のドキュメントでは 10 個まで）、Control Tower のコントロールも SCP の枠を使います。SCP は目的ごとに細かく分けすぎず、関係するものは 1 つのポリシーにまとめます。
+Control Tower に登録した OU に付ける場合も、Control Tower が付けた SCP には触らず、自分の SCP を別に作って付けます（第 11 章）。1 つの OU に付けられる SCP の数には上限があり（10 個まで。第 5 章）、Control Tower のコントロールも SCP の枠を使います。SCP は目的ごとに細かく分けすぎず、関係するものは 1 つのポリシーにまとめます。
 
 ## 組織の外からのアクセスを防ぐ（RCP）
 

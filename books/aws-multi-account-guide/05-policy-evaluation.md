@@ -133,7 +133,7 @@ SCP の書き方は、IAM のポリシーとほぼ同じです。2026 年 12 月
 }
 ```
 
-SCP のサイズの上限は 10,240 文字で、1 つの Root、OU、アカウントに付けられるのは 10 個までです（[ポリシーの種類](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies.html)、2026 年 12 月時点）。上限に近づいたら、関係の近い文を 1 つの SCP にまとめます。何をどこで禁止するかは第 15 章で扱います。
+SCP のサイズの上限は 10,240 文字で、1 つの Root、OU、アカウントに付けられるのは 10 個までです（[Organizations のクォータ](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_reference_limits.html)、2026 年 12 月時点）。上限に近づいたら、関係の近い文を 1 つの SCP にまとめます。何をどこで禁止するかは第 15 章で扱います。
 
 ## RCP
 
