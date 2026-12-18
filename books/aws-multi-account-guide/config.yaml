@@ -1,0 +1,32 @@
+title: "AWS アカウント、どう分けてどう守る？ ― 一人情シスのためのマルチアカウント実践ガイド"
+summary: "（執筆中）一人情シス・兼任担当として AWS 組織全体を任された人のための、マルチアカウント管理の実践ガイドです。"
+topics: ["aws", "terraform", "security", "iam", "情シス"]
+published: false
+price: 0
+chapters:
+  - 01-intro
+  - 02-quick-wins
+  - 03-why-multi-account
+  - 04-organizations
+  - 05-policy-evaluation
+  - 06-identity-center
+  - 07-control-tower
+  - 08-first-decisions
+  - 09-ou-design
+  - 10-landing-zone
+  - 11-iac-foundation
+  - 12-idp
+  - 13-detection-response
+  - 14-migration
+  - 15-preventive-guardrails
+  - 16-network
+  - 17-account-vending
+  - 18-external-access
+  - 19-saas
+  - 20-data-ai
+  - 21-cost
+  - 22-operations
+  - 23-single-admin
+  - 24-ai-agent
+  - 25-appendix-smm
+  - 26-appendix-glossary
