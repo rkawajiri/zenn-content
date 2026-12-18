@@ -27,6 +27,8 @@ AWS は、セキュリティの観点からのアカウント構成の参考と�
 | Infrastructure | Shared Services | 共通のサービス（ディレクトリなど） |
 | Workloads | Application | 業務のシステム |
 
+Control Tower は、Security Tooling に当たるアカウントを「Audit（監査用のアカウント）」と呼びます。第 7 章の監査用のアカウントと、この表の Security Tooling は同じものです。この本では、Control Tower の画面の手順を書くとき以外は Security Tooling と呼びます。
+
 一人で管理する規模では、最初からすべてを作る必要はありません。最初に作るのは、管理アカウント、Log Archive、Security Tooling、共通の基盤用のアカウント（Terraform の実行環境など）の 4 つ程度で十分です。共通のネットワークが必要になったら Network のアカウントを足します（第 16 章）。
 
 ## AWS の推奨 OU
