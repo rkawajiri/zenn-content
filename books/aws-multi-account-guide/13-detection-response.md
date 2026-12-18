@@ -84,7 +84,7 @@ resource "aws_guardduty_organization_configuration" "this" {
 
 CloudTrail Lake という、CloudTrail のログを SQL で検索する専用の機能もありますが、2026 年 5 月 31 日以降は新しい利用者の受け付けを止めています（[CloudTrail Lake](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-lake.html)、2026 年 12 月時点）。これから始める場合は、Athena を使います。
 
-Athena で検索するアカウントは Security Tooling にし、Log Archive のバケットを読み取れる権限を与えます。検索用のテーブルの作り方とよく使う検索の例は、`examples/aws-multi-account-guide/` に置きます。
+Athena で検索するアカウントは Security Tooling にし、Log Archive のバケットを読み取れる権限を与えます。検索用のテーブルの作り方は、[Athena のドキュメントの CloudTrail のログの検索](https://docs.aws.amazon.com/athena/latest/ug/cloudtrail-logs.html)を参照してください。
 
 ## 通知の経路
 
