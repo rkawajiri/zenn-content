@@ -2,104 +2,56 @@
 title: "OU 設計"
 ---
 
-:::message
-この章はアウトライン（執筆前の構成案）です。
-:::
+この章では、組織の OU（組織単位）をどう分けるかを決めます。AWS が推奨するアカウントと OU の構成をもとに、この本で使う OU ツリーを示し、社内向けのシステムと外向けのサービスをどう分けるか、新しいアカウントをどの OU に置くかの判断フローを説明します。
 
-**読者ができるようになること**
-
-- 自社の OU ツリーを、AWS の推奨 OU をもとに必要な分だけ描ける。
-- 社内向けのシステムと外向けのサービス（SaaS）を、どの階層で分けるかを判断できる。
-- 新しいアカウントをどの OU に置くかを、この章の判断フローで決められる。
-- OU を一度に全部作らず、段階的に増やす計画を立てられる。
-
-（冒頭の段落）アカウントを集めた後、どうまとめるかで後のルール適用のしやすさが決まる
+第 4 章で説明したとおり、OU に付けたポリシーは、その下のすべてのアカウントに効きます。OU の分け方が、どのアカウントにどのルールをかけられるかを決めることになります。一方で、アカウントを OU の間で移すと、かかるルールが変わり、Control Tower では登録のし直しも必要になります。最初に方針を決めておくと、後の作業が楽になります。
 
 ## OU を分ける基準
 
-- 機能と、適用するルール（SCP など）の違いで分ける
-- 組織図（部署）や作った人（ベンダー）では分けない。Organizations ユーザーガイドが明記しているアンチパターン
-- 子 OU を作るのは「ルールが違うとき」。ルールが同じなら OU を分けない
+OU は、適用するルールの違いで分けます。AWS も、OU は会社の報告系統（組織図）を写すのではなく、機能や共通の統制で分けるように書いています（[OU のベストプラクティス](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_ous_best_practices.html)、2026 年 12 月時点）。
+
+- 部署で分けない。部署の再編のたびに、アカウントを移すことになります。
+- 作った人（ベンダー）で分けない。ベンダーが変わっても、システムは残ります。
+- 子 OU は、ルールが違うときだけ作る。ルールが同じなら、同じ OU に入れます。
 
 ## AWS の推奨アカウント構成（SRA）
 
-- AWS Security Reference Architecture（SRA）が示すアカウントの役割：管理、Security（Log Archive／Security Tooling）、Infrastructure、Workloads
-- 一人情シスの規模に合わせた縮小版（最初に作るアカウントは管理、Log Archive、Security Tooling、共通基盤の 4 つ程度）
-- 最初から完成形を作らない。OU と同じく必要になった時点で足す
+AWS は、セキュリティの観点からのアカウント構成の参考として、AWS Security Reference Architecture（SRA）を公開しています。SRA では、次のアカウントと OU を置きます（[SRA のアーキテクチャ](https://docs.aws.amazon.com/prescriptive-guidance/latest/security-reference-architecture/architecture.html)、2026 年 12 月時点）。
+
+| OU | アカウント | 役割 |
+|---|---|---|
+| （Root） | 管理アカウント | 組織とアカウントの管理、請求、Control Tower |
+| Security | Security Tooling | GuardDuty や Security Hub などの委任管理者。検出結果を集めて見る |
+| Security | Log Archive | 組織全体のログを保管する |
+| Infrastructure | Network | 共通のネットワーク |
+| Infrastructure | Shared Services | 共通のサービス（ディレクトリなど） |
+| Workloads | Application | 業務のシステム |
+
+一人で管理する規模では、最初からすべてを作る必要はありません。最初に作るのは、管理アカウント、Log Archive、Security Tooling、共通の基盤用のアカウント（Terraform の実行環境など）の 4 つ程度で十分です。共通のネットワークが必要になったら Network のアカウントを足します（第 16 章）。
 
 ## AWS の推奨 OU
 
-- 表：推奨 OU の一覧と役割（Security、Infrastructure、Workloads、Sandbox、Policy Staging、Exceptions、Transitional、Suspended、Deployments、Individual Business Users、Business Continuity）
-- 2 つの資料の違い（ホワイトペーパーの 5 分類と、ユーザーガイドの「基盤＋追加」の 2 分類。Workloads の下の構造、Suspended の定義、Business Continuity の有無）。本書はユーザーガイドの構造（各 OU の下に Prod／SDLC）に寄せる
+AWS は、推奨する OU を次のように示しています（[推奨 OU とアカウント](https://docs.aws.amazon.com/whitepapers/latest/organizing-your-aws-environment/recommended-ous-and-accounts.html)、2026 年 12 月時点）。
 
-## 最初に作る OU と後から足す OU
+| OU | 役割 |
+|---|---|
+| Security | ログの保管、セキュリティの監視、緊急用のアクセスのアカウント |
+| Infrastructure | ネットワークや IT サービスなど、共通の基盤 |
+| Workloads | 業務のシステム。社外向けのアプリケーションも含む |
+| Sandbox | 個人の実験用。社内のネットワークからは切り離す |
+| Policy Staging | ポリシーの変更を、広く適用する前に試す |
+| Exceptions | 標準と違うセキュリティの設定が必要なアカウント |
+| Transitional | 買収したアカウントや移行中のアカウントを、一時的に置く |
+| Suspended | 閉鎖して削除を待つアカウント。すべての操作を拒否する SCP を付ける |
+| Deployments | CI/CD のパイプラインのアカウント |
+| Individual Business Users | 開発者ではない業務の利用者のアカウント |
+| Business Continuity | 事業継続のためのバックアップなど |
 
-- 最初：Security、Infrastructure、Workloads、Sandbox、Policy Staging、Suspended
-- 移行を始めるとき：Transitional
-- 必要になったら：Exceptions、Deployments、Business Continuity、Individual Business Users
+AWS 自身も、要件によってはすべてを作る必要はないとしています。この本では、Organizations のユーザーガイドにならい、Security、Infrastructure、Workloads の下を、本番（Prod）と本番以外（SDLC）に分けます。SDLC は開発・テスト・ステージングなど、ソフトウェアを作る過程の環境をまとめた呼び方です。
 
-## Workloads の下の分け方
+## この本の OU ツリー
 
-### 本番と非本番（Prod／SDLC）
-
-- 非本番は本番に依存させない
-- 非本番をさらに Dev と Test に分ける選択肢（ホワイトペーパー）
-
-### 社内向けと外向け（SaaS）の分け方
-
-- 違い：顧客データ、可用性の要求、変更管理の厳しさ、デプロイの経路、認証（社員の IdP か顧客向けの認証か）、扱うリージョン
-- 表：2 つの案の比較（下の「OU ツリー案」）
-- 本書の推奨とその理由
-
-### 顧客ごとにアカウントを分ける場合（テナント分離）
-
-- 顧客ごとの専用アカウント（silo）と共有（pool）の違いだけ触れ、詳しくは第 19 章
-- 置き場所の例：外向けの Prod の下に顧客用の子 OU
-
-### それ以外で子 OU を分けるとき
-
-- ルールが大きく違うワークロード群（共有データ基盤など）。ホワイトペーパーの例
-
-## OU の深さ
-
-- 上限は Root の下に 5 階層。本書の案は最も深いところで 4 階層（Root を除く）
-- 深くするほど、どの SCP が効いているかを追うのが難しくなる
-
-## OU を選ぶ判断フロー
-
-- 新しいアカウントを置く OU を、質問の順に決める図（1 枚。払い出しの申請でも使う）
-  1. 組織の土台（ログ、セキュリティ、ネットワーク、IaC）のためのアカウントか → Security／Infrastructure
-  2. 検証用で、使い終わったら捨てるか → Sandbox
-  3. 移行の途中か → Transitional
-  4. 使っていない・閉じる予定か → Suspended
-  5. 外部の顧客に提供するサービスか → CustomerFacing、違えば Internal
-  6. 本番か → Prod、違えば SDLC
-  7. 顧客ごとの専用アカウントか → Tenants
-  8. 標準のルールに合わない事情があるか → Exceptions（期限付き）
-
-## 判断に迷うアカウントの置き場所
-
-- 分析基盤・研究用の環境：毎日使い実データを置くなら Workloads の本番。Sandbox ではない
-- ベンダーが作ったシステム：専用 OU は作らず、機能で置く。標準のルールとぶつかるものだけ Exceptions
-- リセラー経由のアカウント：ツリーの外。移すときは Transitional
-- CI/CD のアカウント：最初は作らない。分けたくなったら Deployments
-- Terraform の state と実行ロールのアカウント：Infrastructure の本番
-
-## OU ごとの SCP の付け方（初期案）
-
-- 表：付与先と内容（Root、Workloads の Prod／SDLC、外向けの Prod、Sandbox、Transitional、Suspended）
-- 具体的なポリシーは第 15 章
-
-## Terraform での OU の管理と Control Tower
-
-- OU の作成と登録は Control Tower 経由か Terraform か（第 11 章の境界に従う）
-- 入れ子の OU を Control Tower に登録するときの制約：Root の下に 5 階層まで、親 OU を先に登録する、Security OU の下には登録できない
-
-## チェックリスト
-
-## OU ツリー（案 A に決定）
-
-案 A（推奨）：Workloads の下を先に「社内向け／外向け」で分ける
+この本では、次の OU ツリーを使います。
 
 ```
 Root（管理アカウント）
@@ -107,112 +59,183 @@ Root（管理アカウント）
 │   ├─ log-archive
 │   └─ security-tooling
 ├─ Infrastructure
-│   ├─ Prod     … network, shared-services, iac-platform
-│   └─ SDLC     … network-test
+│   ├─ Prod     … 共通の基盤（Terraform の実行環境、ネットワークなど）
+│   └─ SDLC     … 共通の基盤を試す環境
 ├─ Workloads
 │   ├─ Internal          … 社内向けのシステム
 │   │   ├─ Prod
 │   │   └─ SDLC
-│   └─ CustomerFacing    … 外向けのサービス（SaaS）
+│   └─ CustomerFacing    … 顧客に提供するサービス
 │       ├─ Prod
 │       │   └─ Tenants   … 顧客ごとの専用アカウント（必要な場合だけ）
 │       └─ SDLC
 ├─ Sandbox
 ├─ Policy Staging
-├─ Exceptions（必要になったら）
+├─ Suspended
 ├─ Transitional（移行を始めたら）
-└─ Suspended
+└─ Exceptions（必要になったら）
 ```
 
-案 B：Workloads の下を先に「Prod／SDLC」で分け、その下を社内向け／外向けにする
+### 最初に作る OU と後から足す OU
 
-```
-Workloads
-├─ Prod
-│   ├─ Internal
-│   └─ CustomerFacing
-└─ SDLC
-    ├─ Internal
-    └─ CustomerFacing
-```
+最初に作るのは、Security、Infrastructure（Prod と SDLC）、Workloads（Internal と、その下の Prod と SDLC）、Sandbox、Policy Staging、Suspended です。
 
-比較の観点：
+ほかの OU は、必要になった時点で足します。
 
-| 観点 | 案 A | 案 B |
+| OU | 足す時期 |
+|---|---|
+| Transitional | 既存のアカウントを組織に入れ始めるとき（第 14 章） |
+| CustomerFacing | 顧客に提供するサービスを、このアカウント群で動かすとき |
+| Tenants | 顧客ごとに専用のアカウントを作ると決めたとき（第 19 章） |
+| Exceptions | 標準のルールに合わないアカウントが出てきたとき |
+| Deployments | CI/CD のパイプラインを、専用のアカウントに分けたくなったとき |
+
+顧客向けのサービスがない会社でも、Workloads の下には最初から Internal を作っておきます。後から CustomerFacing を足すときに、既存のアカウントを移さずに済むからです。
+
+## Workloads の下の分け方
+
+### 本番と本番以外
+
+本番と本番以外は、OU を分けます。本番の OU には、IAM ユーザーの作成の禁止など、厳しいルールをかけます。本番以外のアカウントは、本番のアカウントに依存させません。開発環境から本番のデータベースを参照するような構成は作らないということです。
+
+本番以外を、さらに開発とテストの OU に分ける選択肢もあります。ルールに違いがなければ、最初は SDLC の 1 つで十分です。
+
+### 社内向けと外向けの分け方
+
+社内向けのシステムと、顧客に提供するサービス（SaaS など）では、求められるルールが違います。
+
+| 観点 | 社内向けのシステム | 顧客に提供するサービス |
 |---|---|---|
-| 本番に共通のルール（IAM ユーザー禁止など） | 2 つの Prod OU に同じ SCP を付ける（Terraform なら手間は小さい） | Prod OU に 1 回付ければよい |
-| 外向けだけのルール（リージョン、データの扱い） | CustomerFacing に 1 回付ければよい | 2 か所に付ける |
-| SaaS 開発チームの範囲の分かりやすさ | 1 つの部分木にまとまる | Prod と SDLC に分かれる |
-| AWS の資料との近さ | ホワイトペーパーの「ルールが違う群ごとに子 OU」に近い | ユーザーガイドの「Workloads の下に Prod／SDLC」に近い |
-| 外向けサービスがない会社 | Internal だけ作ればよい（後から CustomerFacing を足せる） | 後から足すと Prod と SDLC の両方に子 OU が必要 |
+| 扱うデータ | 社員のデータ、社内の業務データ | 顧客のデータ |
+| 可用性の要求 | 業務時間に動けばよいことが多い | 常に動いている必要がある |
+| 変更の管理 | 比較的ゆるい | 厳しい。本番には人が直接入らない |
+| 利用者の認証 | 社員の IdP | 顧客向けの認証 |
+| 使うリージョン | 会社の拠点に近いリージョン | 顧客との契約で決まることがある |
 
-**決定（2026-12-18）：案 A。** 外向けサービスは社内向けよりルールが厳しくなる方向で違いが大きく、その違いを 1 か所で管理できるため。外向けサービスがない会社は、最初は Internal も作らずに Workloads の直下に Prod／SDLC を置き、外向けサービスを始めるときに分ける道も示す（要検討：最初から Internal を作るほうが後で移動が要らない）。
+この違いは、ほとんどが「外向けのほうが厳しい」という方向の違いです。そこでこの本では、Workloads の下を先に Internal と CustomerFacing に分け、その下に Prod と SDLC を置きます。外向けだけにかけるルール（リージョンをさらに絞る、データの扱いを制限するなど）を、CustomerFacing の 1 か所に付ければ済みます。顧客向けのサービスを開発するチームの範囲も、ツリーの 1 つの枝にまとまります。
 
+逆に、先に Prod と SDLC で分け、その下を Internal と CustomerFacing にする方法もあります。本番に共通のルールを 1 か所に付けられる利点がありますが、外向けだけのルールを 2 か所に付けることになります。
 
-:::details 判断ポイントと結論
+| 観点 | この本の方法（Internal／CustomerFacing が先） | 逆の方法（Prod／SDLC が先） |
+|---|---|---|
+| 本番に共通のルール | 2 つの Prod OU に同じ SCP を付ける | Prod OU に 1 回付ければよい |
+| 外向けだけのルール | CustomerFacing に 1 回付ければよい | 2 か所に付ける |
+| 外向けのサービスを作るチームの範囲 | 1 つの枝にまとまる | Prod と SDLC に分かれる |
 
-- OU はルールの違いで分ける。組織図・作った人では分けない。
-- 社内向けと外向けで Workloads を分ける（案 A）。
-- 最初は最小限の OU から始め、移行や例外が出てきた時点で足す。
-- 顧客ごとのアカウント分離は、必要になった場合だけ。判断は第 19 章。
+本番に共通のルールを 2 か所に付ける手間は、Terraform で管理していれば小さく済みます（第 11 章）。
 
-:::
+### 顧客ごとにアカウントを分ける場合
 
-:::details 図・コード・チェックリスト
+SaaS には、顧客ごとに専用のリソースを用意する方式（サイロ）と、複数の顧客でリソースを共有する方式（プール）、その組み合わせ（ブリッジ）があります（[SaaS Lens](https://docs.aws.amazon.com/wellarchitected/latest/saas-lens/silo-pool-and-bridge-models.html)、2026 年 12 月時点）。顧客ごとに専用の AWS アカウントを用意するのは、サイロの中でも最も分離の強い形です。
 
-- 図：OU ツリー（案 A）。最初に作る OU と後から足す OU を色分け
-- 表：推奨 OU の一覧、案 A と案 B の比較、OU ごとの SCP の付け方、判断に迷うアカウントの置き場所
-- コード：Terraform で OU ツリーを作る例（`aws_organizations_organizational_unit` の入れ子）
-- チェックリスト：OU を作る前の確認項目
-- 図：OU を選ぶ判断フロー（1 枚）
+顧客ごとのアカウントを作る場合は、CustomerFacing の Prod の下に Tenants の OU を作って置きます。ここが、この本の OU ツリーで最も深い 4 階層目になります。顧客ごとに分けるかどうかの判断は、第 19 章で扱います。
 
-:::
+### それ以外で子 OU を分けるとき
 
-:::details 参照する一次情報（確認日 2026-12-18）
+社内向けのシステムの中でも、ほかと大きくルールが違うものがあれば、子 OU を作ります。例えば、個人情報を集めて分析するデータ基盤を、アクセスできる人を絞るために別の OU にする、といった場合です。
 
-- Organizations ユーザーガイド：OU のベストプラクティス
-  https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_ous_best_practices.html
-  - 基盤の OU は Security と Infrastructure、各 OU の下に SDLC／Prod を置く構造。Workloads には外部向けのアプリケーションを含むアカウントを置くとしている
-  - OU は報告系統を写すのではなく、機能や共通の統制で分けると明記
-  - SDLC は本番に依存しない。SDLC の中で開発とプリプロダクションを分けてもよい
-  - Suspended は「閉鎖済みで削除待ち」、全拒否の SCP を付ける
-- ホワイトペーパー「Organizing Your AWS Environment Using Multiple Accounts」（公開 2025-04-30）
-  https://docs.aws.amazon.com/whitepapers/latest/organizing-your-aws-environment/recommended-ous-and-accounts.html
-  https://docs.aws.amazon.com/whitepapers/latest/organizing-your-aws-environment/application-ous.html
-  https://docs.aws.amazon.com/whitepapers/latest/organizing-your-aws-environment/advanced-ous.html
-  - 推奨 OU を 5 分類（Foundational、Application、Experimental、Procedural、Advanced）。すべてを作る必要はない
-  - 非本番を 1 つにまとめるか、Dev と Test に分けるかの選択肢
-  - 異なる SCP や運用ポリシーが必要なワークロード群ごとに子 OU を作る
-  - 事業部門が自律しておりポリシーが大きく違う場合は、事業部門ごとの子 OU もありうる（本書では採らない理由を書く）
-- AWS SRA：アカウント構成（要確認：最新版）
-- Organizations のクォータ：OU は Root の下に 5 階層まで
-  https://docs.aws.amazon.com/organizations/latest/userguide/orgs_reference_limits.html
-- SaaS Lens：silo／pool／bridge の定義
-  https://docs.aws.amazon.com/wellarchitected/latest/saas-lens/silo-pool-and-bridge-models.html
+## OU の深さ
 
-:::
+OU は、Root の下に 5 階層まで作れます（[Organizations のクォータ](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_reference_limits.html)、2026 年 12 月時点）。この本のツリーは、最も深いところ（Workloads → CustomerFacing → Prod → Tenants）で 4 階層です。
 
-:::details 他の章との関係
+深くするほど、あるアカウントにどの SCP が効いているかを追うのが難しくなります。4 階層を超える必要が出てきたら、OU の分け方を見直すほうがよいでしょう。
 
-- 前提：第 3 章（分ける理由）、第 4 章（OU の仕組み）
-- この章の OU を使う章：第 10 章（ランディングゾーンの構築）、第 15 章（SCP の付与先）、第 17 章（払い出し先）、第 14 章（Transitional）、第 19 章（外向け SaaS）、第 22 章（Suspended）
-- 重複しやすい：第 19 章（テナント分離）。この章は置き場所だけ
+## OU を選ぶ判断フロー
 
-:::
+新しいアカウントを作るときは、次の順に質問して、置く OU を決めます。アカウントの払い出しの申請（第 17 章）でも、この図を使います。
 
-:::details 確認済みの事実（確認日 2026-12-18）
+```mermaid
+flowchart TB
+  Q1{"組織の土台のためのアカウントか<br/>（ログ、セキュリティ、ネットワーク、IaC）"}
+  Q1 -- はい --> A1["Security または Infrastructure"]
+  Q1 -- いいえ --> Q2{"検証用で、使い終わったら捨てるか"}
+  Q2 -- はい --> A2["Sandbox"]
+  Q2 -- いいえ --> Q3{"移行の途中か"}
+  Q3 -- はい --> A3["Transitional"]
+  Q3 -- いいえ --> Q4{"使っていない、または閉じる予定か"}
+  Q4 -- はい --> A4["Suspended"]
+  Q4 -- いいえ --> Q5{"顧客に提供するサービスか"}
+  Q5 -- はい --> Q6{"本番か"}
+  Q5 -- いいえ --> Q7{"本番か"}
+  Q6 -- はい --> Q8{"顧客ごとの専用アカウントか"}
+  Q6 -- いいえ --> A6["CustomerFacing / SDLC"]
+  Q8 -- はい --> A8["CustomerFacing / Prod / Tenants"]
+  Q8 -- いいえ --> A9["CustomerFacing / Prod"]
+  Q7 -- はい --> A10["Internal / Prod"]
+  Q7 -- いいえ --> A11["Internal / SDLC"]
+```
 
-- OU は Root の下に 5 階層まで（Root は数えない） https://docs.aws.amazon.com/organizations/latest/userguide/orgs_reference_limits.html
-- Control Tower の入れ子の OU の制約 https://docs.aws.amazon.com/controltower/latest/userguide/nested-ous.html
-- LZ 4.0 では Security OU の作成を強制しない。統合用のアカウントは 1 つの親 OU にまとめる https://docs.aws.amazon.com/controltower/latest/userguide/key-changes-lz-v4.html
+最後に、標準のルールに合わない事情（あるサービスを使う必要があるが、SCP で禁止しているなど）があるかを確かめます。ある場合は、期限を決めて Exceptions に置きます。
 
-:::
+## 判断に迷うアカウントの置き場所
 
-:::details 要再確認・要検討
+| アカウント | 置き場所 | 理由 |
+|---|---|---|
+| 分析基盤、研究用の環境 | 毎日使い、実際のデータを置くなら Workloads の本番 | Sandbox は捨てる前提の環境で、実データを置く場所ではない |
+| ベンダーが作ったシステム | ほかのシステムと同じく、機能で置く。標準のルールとぶつかるものだけ Exceptions | ベンダー専用の OU は作らない |
+| リセラー経由のアカウント | 組織に入れるまではツリーの外。入れるときは Transitional | 第 14 章 |
+| CI/CD のアカウント | 最初は作らない。分けたくなったら Deployments を作る | 一人の規模では、デプロイは各アカウントの中で足りることが多い |
+| Terraform の state と実行ロールのアカウント | Infrastructure の Prod | 組織の土台の一部 |
 
-- SRA の最新のアカウント構成
-- 社内向けと外向けを分ける例が AWS の公式資料にあるか（今回読んだ範囲では見つからなかった）
-- 顧客ごとのアカウント分離（silo）について AWS の推奨（SaaS Tenant Isolation Strategies の本文を読めていない）
-- 外向けの OU 名（CustomerFacing／External／Product など）。命名規則を決める
+## OU ごとの SCP の付け方
 
-:::
+OU ごとにかけるルールの初期案は、次のとおりです。具体的な SCP は第 15 章で扱います。
+
+| 付ける場所 | 主な内容 |
+|---|---|
+| Root | 組織から抜ける操作、ログや脅威の検出を止める操作の禁止 |
+| Workloads の各 Prod | IAM ユーザーとアクセスキーの作成の禁止、使わないリージョンの禁止 |
+| CustomerFacing | 顧客のデータを置いてよいリージョンへの限定 |
+| Sandbox | 高額なサービスや、社内のネットワークにつなぐ操作の禁止 |
+| Transitional | Root の SCP だけ。移行の妨げになるルールはかけない |
+| Suspended | すべての操作の禁止 |
+| Policy Staging | 試したい SCP を付ける |
+
+## Terraform での OU の管理と Control Tower
+
+OU は、第 4 章で紹介した `aws_organizations_organizational_unit` を入れ子にして作れます。
+
+```hcl
+data "aws_organizations_organization" "this" {}
+
+locals {
+  root_id = data.aws_organizations_organization.this.roots[0].id
+}
+
+resource "aws_organizations_organizational_unit" "workloads" {
+  name      = "Workloads"
+  parent_id = local.root_id
+}
+
+resource "aws_organizations_organizational_unit" "internal" {
+  name      = "Internal"
+  parent_id = aws_organizations_organizational_unit.workloads.id
+}
+
+resource "aws_organizations_organizational_unit" "internal_prod" {
+  name      = "Prod"
+  parent_id = aws_organizations_organizational_unit.internal.id
+}
+
+resource "aws_organizations_organizational_unit" "internal_sdlc" {
+  name      = "SDLC"
+  parent_id = aws_organizations_organizational_unit.internal.id
+}
+```
+
+Control Tower を使う場合は、作った OU を Control Tower に登録します。入れ子の OU の登録には、次の制約があります（[入れ子の OU](https://docs.aws.amazon.com/controltower/latest/userguide/nested-ous.html)、2026 年 12 月時点）。
+
+- 親の OU を先に登録する。子の OU は 1 つずつ登録する
+- Security OU（統合用のアカウントを置く OU）の下には、OU を登録できない
+
+OU の作成を Terraform で行うか、Control Tower の画面で行うかは、第 11 章の境界の決め方に従います。
+
+## チェックリスト
+
+- [ ] OU を、部署やベンダーではなく、ルールの違いで分けている
+- [ ] Workloads の下を Internal（と必要なら CustomerFacing）に分け、その下を Prod と SDLC に分けている
+- [ ] 最初に作る OU と、後から足す OU を区別している
+- [ ] Suspended に、すべての操作を拒否する SCP を付ける予定にしている
+- [ ] 新しいアカウントを置く OU を、判断フローで決められる
+
+次の第 10 章では、ここで決めた OU ツリーをもとに、ランディングゾーンを作ります。
