@@ -25,7 +25,7 @@ title: "組織の初期構成とルールの自動適用（Control Tower）"
 
 ## Landing Zone 4.0 の変更点
 
-- サービス統合が選択式になった（Config、CloudTrail、セキュリティロール、Backup）。どれを選ぶかは第10章
+- サービス統合が選択式になった（Config、CloudTrail、セキュリティロール、Backup）。どれを選ぶかは第 10 章
 - Config の統合を外すと、検出コントロール、Account Factory、OU の登録などが使えなくなる（Control Tower を使う意味の多くがなくなる）
 - Security OU の作成を強制しなくなった（統合用のアカウントは 1 つの親 OU にまとめる）
 - ベースラインなしでコントロールだけを使う形（Controls-Only）
@@ -38,15 +38,15 @@ title: "組織の初期構成とルールの自動適用（Control Tower）"
 
 ## 既存の Organization に導入する場合
 
-- 既存の Organization では Controls-Only モードも候補になる、という判断まで（要確認）。登録の手順は第10章
+- 既存の Organization では Controls-Only モードも候補になる、という判断まで（要確認）。登録の手順は第 10 章
 
 ## 古い Landing Zone からの更新
 
-- 更新前の確認。更新に失敗しても前のバージョンには戻らない（詳しくは第22章）
+- 更新前の確認。更新に失敗しても前のバージョンには戻らない（詳しくは第 22 章）
 
 ## Account Factory
 
-- 本書では Terraform からの払い出しも比較する（第17章）
+- 本書では Terraform からの払い出しも比較する（第 17 章）
 
 ## ドリフトの原因と修正
 
@@ -83,8 +83,8 @@ title: "組織の初期構成とルールの自動適用（Control Tower）"
 
 :::details 他の章との関係
 
-- 構築手順は第10章、Terraform との境界は第11章、LZ の更新は第22章
-- 予防コントロールの仕組みは第5章、使い分けは第15章
+- 構築手順は第 10 章、Terraform との境界は第 11 章、LZ の更新は第 22 章
+- 予防コントロールの仕組みは第 5 章、使い分けは第 15 章
 
 :::
 
