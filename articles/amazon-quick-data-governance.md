@@ -43,7 +43,7 @@ Quick にデータが入る入口は、大きく 3 つあります。
 社内文書を Quick で使いたいなら、まずはナレッジベースに寄せます。ナレッジベースなら、元の場所の権限がそのまま効きます。
 
 - **SharePoint：** サイト、ライブラリ、ファイル単位の権限を同期のたびに取り込み、質問のたびにユーザーの権限を照合します。Purview は不要です。
-- **S3：** 文書やフォルダ単位で ACL を定義できます。ACL のない文書は取り込まれません。
+- **S3：** 文書やフォルダ単位で ACL を定義できます。
 
 ### ナレッジベースの落とし穴
 
@@ -51,8 +51,6 @@ ACL を有効にしても、次の点に注意が必要です。
 
 - **迂回：** 同じ S3 バケットに、ACL を無効にしたナレッジベースを別の人が作ると、文書単位の制御が丸ごと迂回されます。
 - **反映の遅れ：** 元の場所で権限を変えても、Quick に反映されるのはナレッジベースの再同期の後です（手動同期か、毎日の自動更新）。
-- **名前空間：** ACL はナレッジベース作成者の名前空間で解決されます。
-- **S3 の ACL は元に戻せない：** 一度有効にすると無効にできないとされています（要検証）。
 
 ### 対策：ナレッジベースの作成を管理者に限る
 
@@ -75,7 +73,7 @@ S3 をナレッジベースにする場合、Amazon Macie でバケットの中�
 
 ## 予防①：limit profile で容量を絞る
 
-limit profile では、ユーザーごとのインデックス容量とエージェント利用時間の上限を決め、ユーザー・ロール・アカウント全体（新しくグループにも対応）に割り当てられます。容量の上限に達すると、**新しいアップロードとナレッジベースの取り込みがブロック**されます。既存の中身は消えません。
+limit profile では、ユーザーごとのインデックス容量の上限を決め、ユーザー・ロール・アカウント全体（新しくグループにも対応）に割り当てられます。容量の上限に達すると、**新しいアップロードとナレッジベースの取り込みがブロック**されます。既存の中身は消えません。
 
 - 一般ユーザーには小さい上限を割り当てる。
 - ナレッジベースを作る管理者には十分な容量を割り当てる（取り込みも止まるため）。
@@ -100,7 +98,7 @@ DLP はファイルごとに判定するので、承認済みのスペースに�
 
 ### カスタム権限で共有を禁止する
 
-カスタム権限には、資産の種類ごとの共有禁止項目があります。「Share spaces」「Share chat agents」「Share all knowledge bases」などです。作成と利用はそのままで、共有だけを止められます。
+カスタム権限には、資産の種類ごとの共有禁止項目があります。スペースなら「Share spaces」、エージェントなら「Share chat agents」です。作成と利用はそのままで、共有だけを止められます。
 
 注意点として、共有の禁止はそれ以降の共有を止めるだけで、**すでに共有済みのものは取り消されません**。導入前に設定するのが理想です。
 
@@ -109,13 +107,12 @@ DLP はファイルごとに判定するので、承認済みのスペースに�
 禁止までしたくない場合は、承認ワークフローを使います。スペース、ナレッジベース、チャットエージェントを共有するとき、承認者グループの承認を必須にできます。
 
 - 新しい人への共有だけでなく、閲覧者からオーナーへの権限の引き上げも承認の対象です。
-- エージェントは、使っているナレッジベース、コネクタ、スペースとまとめて一括で承認できます。
 - 申請、承認、却下、取り消しは CloudTrail に記録されます。
 - 承認者グループには、承認後も閲覧者としてのアクセスが残ります。
 
 ### 承認は「中身の関門」ではない
 
-ここが落とし穴です。承認ワークフローが審査するのは「誰に共有するか」です。**承認された後にスペースへ足されたファイルは審査されません**（要検証：Quick Flows には変更時に再承認を求める仕様がありますが、スペースについての記載は見つかりませんでした）。
+ここが落とし穴です。承認ワークフローが審査するのは「誰に共有するか」です。**承認された後にスペースへ足されたファイルは審査されません**（要検証：スペースについて再承認の仕様は見つかりませんでした）。
 
 承認時には無害だったスペースに、後から機密ファイルが足されると、承認済みの共有先全員に届きます。だから、予防（容量上限と DLP）と検知を組み合わせる必要があります。
 
@@ -188,17 +185,12 @@ def snapshot():
 
 ## 検知②：vended logs を CloudWatch Logs で監視する
 
-Quick は、次のログを CloudWatch Logs、S3、Firehose に送れます。初期状態では何も送られません。
+Quick はいくつかの種類のログ（vended logs）を CloudWatch Logs、S3、Firehose に送れます。初期状態では何も送られません。ファイルの持ち込みの監視に使うのは、次の 2 つです。
 
 | logType | 中身 | ガバナンスでの使い道 |
 |---|---|---|
-| `CHAT_LOGS` | チャットのやりとり | チャットへの添付（`file_attachment`）、回答の根拠（`cited_resource`）、使われたエージェント（`agent_id`） |
+| `CHAT_LOGS` | チャットのやりとり | チャットへの添付（`file_attachment`）と、添付先のエージェント（`agent_id`） |
 | `DLP_LOGS` | DLP の判定結果（`policy_action` など） | ブロックや警告の検知 |
-| `INDEX_USAGE_LOGS` | 入口ごとのインデックス使用量 | スペースへのアップロードを容量の増加として捉える（要検証） |
-| `AGENT_METADATA_LOGS` | エージェントの作成・更新・削除 | 新しいエージェントの把握 |
-| `KB_FILE_SYNC_LOGS` | ナレッジベースの同期状況（文書単位） | 取り込まれた文書の棚卸し、失敗の検知 |
-| `AGENT_HOURS_LOGS` | エージェント利用時間 | コストの把握 |
-| `FEEDBACK_LOGS` | 回答への評価 | 品質改善 |
 
 `file_attachment` に記録されるのは、チャットに添付したファイルの名前と種類だけで、中身は含まれません。また、`CHAT_LOGS` の会話本文（`user_message`、`system_text_message`）は、出力するかどうかを選べます。監視が目的なら本文はなくても足ります。
 
@@ -218,7 +210,7 @@ aws logs put-delivery-destination --name quick-governance-cwl \
   --delivery-destination-configuration \
   destinationResourceArn=arn:aws:logs:${REGION}:${ACCT}:log-group:/quick/governance
 
-for t in CHAT_LOGS DLP_LOGS INDEX_USAGE_LOGS AGENT_METADATA_LOGS KB_FILE_SYNC_LOGS; do
+for t in CHAT_LOGS DLP_LOGS; do
   aws logs put-delivery-source --name quick-${t,,} \
     --resource-arn ${QUICK_ARN} --log-type ${t}
   aws logs create-delivery --delivery-source-name quick-${t,,} \
@@ -262,17 +254,12 @@ Lambda では `user_arn`、`file_attachment`、`agent_id`、`user_selected_resou
 
 ### 定期レポートは Logs Insights で
 
+週に一度、誰がどのファイルを添付したかを一覧にします。
+
 ```
 fields @timestamp, user_arn, agent_id, file_attachment
 | filter logType = "CHAT_LOGS" and ispresent(file_attachment)
 | sort @timestamp desc
-```
-
-```
-fields source_type, source_name, consumed_source_size, user_arn
-| filter logType = "INDEX_USAGE_LOGS"
-| stats latest(consumed_source_size) as size by source_type, source_name, user_arn
-| sort size desc
 ```
 
 ## 全体像
@@ -280,20 +267,18 @@ fields source_type, source_name, consumed_source_size, user_arn
 | 層 | 対象 | 手段 |
 |---|---|---|
 | 方針 | 社内文書 | ACL 付きナレッジベース（作成は管理者のみ、IAM でバケットを制限） |
-| 検知 | ナレッジベースの元の S3 バケット | Macie の機密データ検出 |
 | 予防 | アップロードの量 | limit profile の容量上限 |
 | 予防 | 機密ファイル | DLP（Purview のラベル、ラベルなしの既定アクション、fail-closed） |
 | 共有の制御 | スペース・エージェントの共有先 | カスタム権限で禁止、または承認ワークフロー |
 | 検知 | スペースの中身と共有先の変化 | `DescribeSpace` と `DescribeSpacePermissions` の前日比較 |
-| 検知 | 添付・DLP 判定・エージェントの変化 | vended logs と CloudWatch Logs |
-| 検知 | 共有の申請・承認 | CloudTrail と EventBridge |
+| 検知 | チャットへの添付・DLP の判定 | vended logs と CloudWatch Logs |
+| 検知 | ナレッジベースの元の S3 バケット | Macie の機密データ検出 |
 
 ## 運用で決めておくこと
 
 - **検知した後の対応：** 通知を受けた担当者が本人に確認し、必要ならスペースの共有を外すかファイルを削除する。結論を記録する。
-- **ログの扱い：** 会話本文を残すなら、ロググループの閲覧権限を絞り、データ保護ポリシーで個人情報をマスクする。プライバシーや従業員モニタリングの社内規程も確認する。
+- **ログの扱い：** 会話本文を残すなら、ロググループの閲覧権限を絞り、データ保護ポリシーで個人情報をマスクする。
 - **既存の共有の棚卸し：** 共有の禁止や承認は遡って効かないので、導入時点の共有状態を一度確認する。
-- **ダウンロードとエクスポート：** 共有の制御とは別に、カスタム権限で CSV、Excel、PDF のエクスポートや印刷を制限できる。
 
 ## 実機で確認すること
 
@@ -301,7 +286,6 @@ fields source_type, source_name, consumed_source_size, user_arn
 - ナレッジベースの使用量が、作成者の分として数えられるか。
 - 承認済みのスペースにファイルを足したとき、再承認が求められないか。
 - 承認ワークフローが、共同オーナーの追加にも効くか。
-- スペースへのアップロードが `INDEX_USAGE_LOGS` にどう出るか（`source_type` の値など）。
 - `CHAT_LOGS` の `file_attachment` の JSON 構造。
 
 ## 参考
@@ -317,7 +301,6 @@ fields source_type, source_name, consumed_source_size, user_arn
 - [Limit profiles](https://docs.aws.amazon.com/quick/latest/userguide/limit-profiles.html)
 - [Managing data loss prevention](https://docs.aws.amazon.com/quick/latest/userguide/data-loss-prevention.html)
 - [Monitoring with CloudWatch Logs](https://docs.aws.amazon.com/quick/latest/userguide/monitoring-cloudwatch-logs.html)
-- [Monitoring with AWS CloudTrail](https://docs.aws.amazon.com/quick/latest/userguide/monitoring-cloudtrail.html)
 - [ListSpaceResources API](https://docs.aws.amazon.com/quicksight/latest/APIReference/API_ListSpaceResources.html)
 - [Amazon Macie](https://aws.amazon.com/macie/)
 - [aws-samples/sample-quick-ai-governance](https://github.com/aws-samples/sample-quick-ai-governance)（AWS 公式の参考実装。サポート対象外）
